@@ -34,6 +34,11 @@ public class IceAndFireJeiPlugin implements IModPlugin {
     public static final RecipeType<DragonForgeRecipe> ICE = RecipeType.create(ResourceLocation.DEFAULT_NAMESPACE, "icedragonforge", DragonForgeRecipe.class);
     public static final RecipeType<DragonForgeRecipe> LIGHTNING = RecipeType.create(ResourceLocation.DEFAULT_NAMESPACE, "lightningdragonforge", DragonForgeRecipe.class);
 
+    private static final java.util.Map<String,RecipeType<DragonForgeRecipe>> CUSTOM = new java.util.LinkedHashMap<>();
+    private static net.minecraft.world.level.block.Block core(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(IceAndFire.id("dragonforge_"+id+"_core_disabled"));
+    }
+
     @Override
     public @NotNull ResourceLocation getPluginUid() {
         return ID;
@@ -47,10 +52,22 @@ public class IceAndFireJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new FireDragonForgeRecipeCategory(guiHelper));
         registration.addRecipeCategories(new IceDragonForgeRecipeCategory(guiHelper));
         registration.addRecipeCategories(new LightningDragonForgeRecipeCategory(guiHelper));
+        CUSTOM.clear();
+        for (var def : com.iafenvoy.iceandfire.api.DragonCatalog.all()) if (!def.builtIn()) {
+            var type = RecipeType.create(IceAndFire.MOD_ID,"dragonforge_"+def.id(), DragonForgeRecipe.class);
+            CUSTOM.put(def.id(),type);
+            registration.addRecipeCategories(new DragonForgeRecipeCategory(guiHelper, type, def.base(),
+                    guiHelper.createDrawableIngredient(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                            new net.minecraft.world.item.ItemStack(core(def.id()))), core(def.id()).getName()) {});
+        }
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        CUSTOM.forEach((id, type) -> registration.addRecipeCatalyst(core(id),type));
+        registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_FIRE_CORE_DISABLED.get(), FIRE);
+        registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_ICE_CORE_DISABLED.get(), ICE);
+        registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_LIGHTNING_CORE_DISABLED.get(), LIGHTNING);
         registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_FIRE_CORE.get(), FIRE);
         registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_ICE_CORE.get(), ICE);
         registration.addRecipeCatalyst(IafBlocks.DRAGONFORGE_LIGHTNING_CORE.get(), LIGHTNING);
@@ -80,6 +97,8 @@ public class IceAndFireJeiPlugin implements IModPlugin {
             }
         }
 
+        CUSTOM.forEach((id, type) -> registration.addRecipes(type,recipeList.stream()
+                .map(RecipeHolder::value).filter(r -> id.equals(r.getDragonType())).toList()));
         registration.addRecipes(FIRE, FIRE_RECIPES);
         registration.addRecipes(ICE, ICE_RECIPES);
         registration.addRecipes(LIGHTNING, LIGHTNING_RECIPES);

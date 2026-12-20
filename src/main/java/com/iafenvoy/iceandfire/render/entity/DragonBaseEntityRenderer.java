@@ -16,7 +16,7 @@ public class DragonBaseEntityRenderer<T extends DragonBaseEntity> extends MobRen
         super(context, model, 0.5F); // MobRenderer already scales the shadow by the dragon's age.
         this.addLayer(new DragonMaleOverlayFeatureRenderer<>(this));
         this.addLayer(new DragonEyesFeatureRenderer<>(this));
-        this.addLayer(new DragonRiderFeatureRenderer<>(this, false));
+        this.addLayer(new DragonRiderFeatureRenderer<>(this));
         this.addLayer(new DragonBannerFeatureRenderer<>(this));
         this.addLayer(new DragonArmorFeatureRenderer<>(this));
     }

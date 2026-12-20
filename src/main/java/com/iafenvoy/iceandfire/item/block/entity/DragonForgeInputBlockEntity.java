@@ -85,7 +85,7 @@ public class DragonForgeInputBlockEntity extends BlockEntity {
 
         assert this.level != null;
         for (DragonBaseEntity dragon : this.level.getEntitiesOfClass(DragonBaseEntity.class, searchArea)) {
-            if (!dragonSelected && this.canDragonFuel(dragon)) {
+            if (!dragonSelected && (dragon.burningTarget == null || this.worldPosition.equals(dragon.burningTarget)) && this.canDragonFuel(dragon)) {
                 dragon.burningTarget = this.worldPosition;
                 dragonSelected = true;
             } else if (this.worldPosition.equals(dragon.burningTarget)) {

@@ -1,0 +1,11 @@
+{
+  "id": "rime",
+  "base": "ice",
+  "name": "Rime",
+  "zh_name": "霜",
+  "tint": "#93E9FF",
+  "piscivore": true,
+  "variants": [
+    { "id": "rime_pale", "skin": "white", "formatting": "aqua" }
+  ]
+}

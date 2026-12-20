@@ -1,21 +1,16 @@
 package com.iafenvoy.iceandfire.event.handler;
 
 import com.iafenvoy.iceandfire.data.component.ChainData;
-import com.iafenvoy.iceandfire.data.component.MiscData;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.ICustomMoveController;
 import com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload;
-import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.registry.IafKeyMappings;
 import com.iafenvoy.iceandfire.registry.IafMobEffects;
-import com.iafenvoy.iceandfire.render.entity.StoneStatueEntityRenderer;
 import com.iafenvoy.iceandfire.render.entity.feature.DragonRiderFeatureRenderer;
 import com.iafenvoy.iceandfire.render.misc.ChainRenderer;
-import com.iafenvoy.iceandfire.render.misc.CockatriceBeamRenderer;
 import com.iafenvoy.iceandfire.render.misc.FrozenStateRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -38,11 +33,9 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @OnlyIn(Dist.CLIENT)
@@ -52,14 +45,6 @@ public final class ClientEvents {
     private static float cameraDistance = 4F;
     public static final CopyOnWriteArrayList<Tuple<Vec3, Vec3>> LIGHTNINGS = new CopyOnWriteArrayList<>();
 
-    @SubscribeEvent
-    public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) {
-            var renderer = Minecraft.getInstance().getEntityRenderDispatcher().renderers.get(IafEntities.STONE_STATUE.get());
-            if (renderer instanceof StoneStatueEntityRenderer statues)
-                statues.clearEntityCache();
-        }
-    }
 
     private static float maxDistance(DragonBaseEntity dragon) {
         return Math.max(12F, dragon.getRenderSize() * 5F / 3F);
@@ -141,13 +126,6 @@ public final class ClientEvents {
         MultiBufferSource buffers = event.getMultiBufferSource();
         int light = event.getPackedLight();
 
-        MiscData miscData = MiscData.get(entity);
-        ClientLevel world = Minecraft.getInstance().level;
-        if (world == null) return;
-        miscData.checkScepterTarget(world.entityStorage.getEntityGetter()::get);
-        //Cockatrice Beam
-        for (Entity target : miscData.getTargetedByScepters().stream().filter(Objects::nonNull).map(x -> world.entityStorage.getEntityGetter().get(x)).filter(Objects::nonNull).toList())
-            CockatriceBeamRenderer.render(entity, target, matrixStack, buffers, partialRenderTick);
         //Frozen
         MobEffectInstance effect = entity.getEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(IafMobEffects.FROZEN.get()));
         if (effect != null) FrozenStateRenderer.render(entity, matrixStack, buffers, light, effect.getDuration());

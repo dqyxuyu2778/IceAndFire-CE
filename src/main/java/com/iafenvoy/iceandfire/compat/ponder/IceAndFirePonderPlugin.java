@@ -15,6 +15,10 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class IceAndFirePonderPlugin implements PonderPlugin {
+    public static boolean isScene(net.minecraft.world.level.Level level) {
+        return level instanceof net.createmod.catnip.levelWrappers.SchematicLevel;
+    }
+
     private static final ResourceLocation DRAGON_TAG_ID = ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "dragon_forge");
 
     @Override

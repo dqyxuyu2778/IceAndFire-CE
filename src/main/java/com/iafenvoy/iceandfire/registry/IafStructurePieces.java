@@ -18,10 +18,6 @@ public final class IafStructurePieces {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> FIRE_DRAGON_CAVE = register("fire_dragon_cave", () -> FireDragonCaveStructure.FireDragonCavePiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ICE_DRAGON_CAVE = register("ice_dragon_cave", () -> IceDragonCaveStructure.IceDragonCavePiece::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> LIGHTNING_DRAGON_CAVE = register("lightning_dragon_cave", () -> LightningDragonCaveStructure.LightningDragonCavePiece::new);
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> CYCLOPS_CAVE = register("cyclops_cave", () -> CyclopsCaveStructure.CyclopsCavePiece::new);
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> HYDRA_CAVE = register("hydra_cave", () -> HydraCaveStructure.HydraCavePiece::new);
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> SIREN_ISLAND = register("siren_island", () -> SirenIslandStructure.SirenIslandPiece::new);
-    public static final DeferredHolder<StructurePieceType, StructurePieceType> PIXIE_VILLAGE = register("pixie_village", () -> PixieVillageStructure.PixieVillagePiece::new);
 
     private static DeferredHolder<StructurePieceType, StructurePieceType> register(String id, Supplier<StructurePieceType> type) {
         return REGISTRY.register(id, type);

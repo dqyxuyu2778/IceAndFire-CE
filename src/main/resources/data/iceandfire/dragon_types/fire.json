@@ -1,0 +1,30 @@
+{
+  "id": "fire",
+  "base": "fire",
+  "name": "Fire",
+  "zh_name": "火",
+  "tint": "#FA6134",
+  "piscivore": false,
+  "variants": [
+    {
+      "id": "red",
+      "skin": "red",
+      "formatting": "dark_red"
+    },
+    {
+      "id": "green",
+      "skin": "green",
+      "formatting": "dark_green"
+    },
+    {
+      "id": "bronze",
+      "skin": "bronze",
+      "formatting": "gold"
+    },
+    {
+      "id": "gray",
+      "skin": "gray",
+      "formatting": "gray"
+    }
+  ]
+}

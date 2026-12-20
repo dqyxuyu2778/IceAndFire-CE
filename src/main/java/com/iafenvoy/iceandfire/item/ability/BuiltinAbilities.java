@@ -7,7 +7,6 @@ import net.minecraft.tags.EntityTypeTags;
 public final class BuiltinAbilities {
     public static final PostHitAbility TAKE_KNOCKBACK = new TakeKnockbackAbility();
     public static final PostHitAbility SUMMON_LIGHTNING = new SummonLightningAbility();
-    public static final SwingHandAbility SUMMON_GHOST_SWORD = new SummonGhostSwordAbility();
     public static final PostHitAbility UNDEAD_DAMAGE_BONUS = new DamageBonusAbility(2.0F, EntityTypeTags.UNDEAD, Component.translatable("silvertools.hurt").withStyle(ChatFormatting.GREEN));
 
     public static final PostHitAbility ICE_DRAGON_BLOOD_TOOL = new IceDragonBloodToolAbility();

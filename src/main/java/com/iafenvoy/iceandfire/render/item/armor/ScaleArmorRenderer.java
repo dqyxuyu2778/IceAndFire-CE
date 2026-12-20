@@ -21,7 +21,7 @@ public class ScaleArmorRenderer implements IArmorRendererBase<LivingEntity> {
 
     @Override
     public HumanoidModel<LivingEntity> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot armorSlot, HumanoidModel<LivingEntity> bipedEntityModel) {
-        return itemStack.getItem() instanceof DragonScaleArmorItem scaleArmor ? MODEL_BY_TYPE.getOrDefault(scaleArmor.getColor().getType(), b -> null).get(armorSlot == EquipmentSlot.LEGS || armorSlot == EquipmentSlot.HEAD) : null;
+        return itemStack.getItem() instanceof DragonScaleArmorItem scaleArmor ? MODEL_BY_TYPE.getOrDefault(scaleArmor.getColor().getType().archetype(), b -> null).get(armorSlot == EquipmentSlot.LEGS || armorSlot == EquipmentSlot.HEAD) : null;
     }
 
     public static void register(DragonType type, Boolean2ObjectFunction<HumanoidModel<LivingEntity>> model) {

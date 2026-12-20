@@ -1,7 +1,6 @@
 package com.iafenvoy.iceandfire.entity.util.dragon;
 
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
-import com.iafenvoy.iceandfire.entity.AmphithereEntity;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.iceandfire.entity.util.IFlyingMount;
@@ -279,7 +278,7 @@ public class IafDragonFlightManager {
         }
 
         public double speedMod() {
-            return (this.dragon instanceof AmphithereEntity ? 0.6D : 1.25D) * IafCommonConfig.INSTANCE.dragon.dragonFlightSpeedMod.getValue().floatValue() * this.dragon.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            return 1.25D * IafCommonConfig.INSTANCE.dragon.dragonFlightSpeedMod.getValue().floatValue() * this.dragon.getAttributeValue(Attributes.MOVEMENT_SPEED);
         }
     }
 }

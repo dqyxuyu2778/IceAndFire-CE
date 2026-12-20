@@ -1,5 +1,7 @@
 package com.iafenvoy.iceandfire.item;
 
+import com.iafenvoy.iceandfire.api.DragonCatalog;
+import com.iafenvoy.iceandfire.api.DragonDefinition;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.item.component.DragonHornComponent;
 import com.iafenvoy.iceandfire.registry.IafDataComponents;
@@ -42,6 +44,9 @@ public class DragonHornItem extends Item {
                 if (entityType == IafEntities.FIRE_DRAGON.get()) return 1;
                 if (entityType == IafEntities.ICE_DRAGON.get()) return 2;
                 if (entityType == IafEntities.LIGHTNING_DRAGON.get()) return 3;
+                var id = BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
+                if (id.getNamespace().equals("iceandfire")) return DragonCatalog.byEntity(id.getPath())
+                        .map(def -> DragonDefinition.BASES.indexOf(def.base()) + 1).orElse(0);
             }
         }
         return 0;

@@ -4,8 +4,6 @@ import com.iafenvoy.iceandfire.config.IafClientConfig;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.ISyncMount;
 import com.iafenvoy.iceandfire.event.handler.ClientEvents;
-import com.iafenvoy.iceandfire.item.block.entity.JarBlockEntity;
-import com.iafenvoy.iceandfire.item.block.entity.PixieHouseBlockEntity;
 import com.iafenvoy.iceandfire.item.block.entity.PodiumBlockEntity;
 import com.iafenvoy.iceandfire.network.payload.*;
 import net.minecraft.client.CameraType;
@@ -15,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public final class ClientNetworkHandlers {
@@ -66,27 +63,7 @@ public final class ClientNetworkHandlers {
         });
     }
 
-    public static void handleUpdatePixieHouse(UpdatePixieHouseS2CPayload payload, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            Player player = ctx.player();
-            BlockEntity blockEntity = player.level().getBlockEntity(payload.blockPos());
-            if (blockEntity instanceof PixieHouseBlockEntity house) {
-                house.hasPixie = payload.hasPixie();
-                house.pixieType = payload.pixieType();
-            } else if (blockEntity instanceof JarBlockEntity jar) {
-                jar.hasPixie = payload.hasPixie();
-                jar.pixieType = payload.pixieType();
-            }
-        });
-    }
 
-    public static void handleUpdatePixieJar(UpdatePixieJarS2CPayload payload, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            Player player = ctx.player();
-            if (player.level().getBlockEntity(payload.blockPos()) instanceof JarBlockEntity jar)
-                jar.hasProduced = payload.isProducing();
-        });
-    }
 
     public static void handleUpdatePodium(UpdatePodiumS2CPayload payload, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {

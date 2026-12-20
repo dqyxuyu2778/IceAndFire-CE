@@ -1,5 +1,7 @@
 package com.iafenvoy.iceandfire.data;
 
+import com.iafenvoy.iceandfire.api.DragonCatalog;
+import com.iafenvoy.iceandfire.registry.IafRegistries;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +19,16 @@ public record DragonType(String name, List<DragonColor> colors, Function<Level, 
         this(name, new LinkedList<>(), hatchEntityCreator, skullItem, crystalItem, piscivore);
     }
 
+    /** Shared behaviour and models only. Forging and mating compare the concrete type. */
+    public DragonType archetype() {
+        String base = DragonCatalog.get(this.name).base();
+        return base.equals(this.name) ? this : IafRegistries.DRAGON_TYPE.getOptional(IceAndFire.id(base)).orElseThrow();
+    }
+
+    // A type is a registry identity. Its color list is populated after construction.
+    @Override public boolean equals(Object other) { return this == other; }
+    @Override public int hashCode() { return System.identityHashCode(this); }
+
     public DragonBaseEntity createEntity(Level world) {
         return this.hatchEntityCreator.apply(world);
     }
@@ -30,6 +42,6 @@ public record DragonType(String name, List<DragonColor> colors, Function<Level, 
     }
 
     public ResourceLocation getSkeletonTexture(int stage) {
-        return ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, String.format("textures/entity/%sdragon/%s_skeleton_%d.png", this.name, this.name, stage));
+        return ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, String.format("textures/entity/%sdragon/%s_skeleton_%d.png", name(), name(), stage));
     }
 }

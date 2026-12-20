@@ -1,74 +1,77 @@
-# Ice And Fire Community Edition
+# Ice and Fire CE · EOTP Dragons
 
-This is an unofficial fork of [Ice And Fire](https://github.com/AlexModGuy/Ice_And_Fire). Contains optimizations, new
-content and rewrites.
+Unofficial dragon-only branch for Minecraft 1.21.1, NeoForge 21.1.265 and Java 21. It retains the `iceandfire` mod ID.
 
-**Note: DO NOT directly replace mod, or your saves will be corrupted!**
+**Use a new save.** Remove the full mod and its incompatible add-ons before testing this branch. Install the same species definitions on the client and server. Removing an ID from an existing world can orphan entities and items.
 
-Related Links:
-[Origin CurseForge](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) | [Origin Modrinth](https://modrinth.com/mod/ice-and-fire-dragons)
+## Scope
 
-**Please DO NOT report any issue to the original mod!**
+- Fire, ice and lightning dragons, their twelve colors, eggs, growth, food, taming, riding, breeding, corpses and harvesting.
+- Dragon horns and crystals, dragon equipment and tools, dragonbone, scale armor, dragonsteel and the three dragonforges.
+- The six cave and roost structure definitions, pieces and chest tables remain available for deliberate placement. The build includes no placement sets, placed features or biome modifiers to introduce them naturally. No dragon is supplied automatically to new worlds.
+- Other creatures and their content have been removed. Some building materials, ores and lilies are available as blocks for the dragon structures, gear or recipes. There is no automatic ore generation.
+- A public hook for block entities that receive actual breath contact. `DragonInHorn.inspect` provides a read-only view of a living stored dragon.
 
-Join our [Discord](https://discord.gg/NDzz2upqAk) and check
-[the wiki](https://docs.iafenvoy.com/docs/mod/ice-and-fire-ce/) if you have any questions.
+The branch does not ship a modpack, a network storage system or machine add-ons. Compatibility packs must check individual IDs, because mod presence alone no longer guarantees every creature from upstream exists.
 
-## What have we have added
+## Build and verify
 
-**All the things from original mod except myrmex series.**
+Use `./gradlew build` on a JDK 21 installation. The build resolves Jupiter and Uranus, compiles the isolated regression sources, and runs the catalog and generated resource assertions without starting a game. The output is in `build/libs/`. A local development build can instead point `ICEAND_FIRE_DEPS` to Jupiter, Uranus and Ponder jars, and `ICEAND_FIRE_MODS` to a compatible set of JEI, Jade, Rhino and KubeJS jars.
 
-Netherite Related things.
+For a game install, use NeoForge and the 1.21.1 releases of **Jupiter 2.3.7** and **Uranus 3.0-beta.1**. KubeJS 2101 is optional. Keep add-ons on matching Minecraft and loader versions. JEI, Jade and Ponder integrations activate only when their respective mods are available.
 
-## Capability
+## Define a species
 
-✅: Fully Supported<br>
-🔗: Supported by an addon (See Notes)<br>
-🚧: Partly Supported<br>
-🔲: Planned Support<br>
-❌: No Support Planned<br>
+Pick one of the following routes per ID. The registry closes at startup, so fully restart both endpoints to change the catalog. A datapack reload can update recipes and loot after the IDs exist.
 
-| Mod                         | Content                               | Status | Notes                                                                                                                                                                                                                  |
-|-----------------------------|:--------------------------------------|:------:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Better Combat               | Weapon use animation, etc.            |   🔗   | Ice and Fire Dragons X Better Combat <br> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons-x-better-combat) \| [Modrinth](https://modrinth.com/mod/ice-and-fire-dragons-x-better-combat) |
-| Curios API                  | Some accessories                      |   ✅    |                                                                                                                                                                                                                        |
-| Dragon Survival             | Apply dragon things to players        |   🔗   | Dragon Survival: IAF Integration <br> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/dragon-survival-iaf-integration) \| [Modrinth](https://modrinth.com/mod/dragon-survival-iaf-integration)               |
-| EMF&ETF                     | Model adjust                          |   ✅    |                                                                                                                                                                                                                        |
-| EMI                         | Recipe view                           |   ✅    |                                                                                                                                                                                                                        |
-| Epic Fight                  | Weapon use animation, etc.            |   ❌    |                                                                                                                                                                                                                        |
-| Farmer's Delight            | Food based on IAF                     |   🚧   | Will be move to standalone mod.                                                                                                                                                                                        |
-| Iron's Spells 'n Spellbooks | IAF Spellbooks                        |   🔗   | Ice and Fire: Spellbooks <br> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-spellbooks) \| [Modrinth](https://modrinth.com/mod/ice-and-fire-spellbooks)                                       |
-| Jade                        | Additional crosshair information      |   ✅    |                                                                                                                                                                                                                        |
-| Journey Map                 | Map Mod                               |   🔗   | IAFCE - JourneyMap Support <br> [CurseForge](https://www.curseforge.com/minecraft/texture-packs/iafce-journeymap-support) \| [Modrinth](https://modrinth.com/resourcepack/iafce-journeymap-support)                    |
-| Just Enough Items           | Recipe view                           |   ✅    |                                                                                                                                                                                                                        |
-| Ponder                      | Dragon Forge Structure Tutorial       |   ✅    | MC 1.21+ only                                                                                                                                                                                                          |
-| ProjectE                    | EMC & Dragon Forge Recipe Calculation |   ✅    |                                                                                                                                                                                                                        |
-| Roughly Enough Items        | Recipe view                           |   ❌    |                                                                                                                                                                                                                        |
-| Tinkers' Construct          | New materials                         |   🔲   |                                                                                                                                                                                                                        |
-| Thaumcraft 7                | New vis                               |   🔲   | TC7 is not published yet but is planned so I added here lol                                                                                                                                                            |
-| Trinkets                    | Some accessories                      |   ✅    |                                                                                                                                                                                                                        |
-| Xaero's Minimap & Worldmap  | Map Mod                               |   🔗   | IAFCE - XaeroMap Support <br> [CurseForge](https://www.curseforge.com/minecraft/texture-packs/iafce-xaeromap-support) \| [Modrinth](https://modrinth.com/resourcepack/iafce-xaeromap-support)                          |
+### JSON
 
-Also, there's a recipe extension pack for updated and harder crafts using netherite:
-[Ice And Fire Smithing](https://modrinth.com/datapack/iceandfire_smithing)
+Put [rime.json](examples/dragon_types/rime.json) in `config/iceandfire/dragon_types/`. Its file name is the ID. The examples directory is outside the resources in the distributed jar.
 
-## FAQ
+```json
+{
+  "id": "rime",
+  "base": "ice",
+  "name": "Rime",
+  "zh_name": "霜",
+  "tint": "#93E9FF",
+  "piscivore": true,
+  "variants": [
+    { "id": "rime_pale", "skin": "white", "formatting": "aqua" }
+  ]
+}
+```
 
-### Will new contents in 1.21.1 be updated in 1.20.1?
+### KubeJS
 
-No. 1.20.1 now only receive bug fixes since parallel update is very hard. That means code are very different on 2
-versions. If you are addon developers and confused when upgrading version, join my discord and feel free to ask me.
+Put [tempest.js](examples/startup_scripts/tempest.js) in `kubejs/startup_scripts/` when KubeJS is present.
 
-### Other Minecraft Version?
+```js
+IceAndFireEvents.dragonTypes(event => {
+  event.create('tempest')
+    .base('lightning')
+    .name('Tempest').zhName('风暴')
+    .tint('#A3D9FF').piscivore(false)
+    .variant('storm_cloud', 'electric', 'aqua')
+})
+```
 
-This mod is planned to be updated to the later Minecraft version after bugs are resolved and some rewrites completed.
+Species and variant IDs must match `[a-z][a-z0-9_]{0,47}`. Each variant ID must be unique across the entire catalog. Species IDs are unique across JSON and scripts. Each species accepts up to 64 variants. The three shipped types are reserved. See [the built-in definitions](src/main/resources/data/iceandfire/dragon_types) for all skin identifiers.
 
-I'm not planning to backport the mod, but anyone can do it.
+| Base | Donor skins | Default incubation |
+| --- | --- | --- |
+| fire | red, green, bronze, gray | Fire |
+| ice | blue, white, sapphire, silver | Water and ice |
+| lightning | electric, amethyst, copper, black | Rain and open sky |
 
-### I cannot find config file
+The base selects the existing entity model, AI, incubation and breath behavior. The actual species determines its breeding group, materials and forge compatibility. New species have distinct scales, scale armor, eggs, blood, flesh, hearts, skulls, summoning crystals, dragonsteel ingots and blocks. The fork retains the original dragonsteel tools and armor sets. Extra species do not duplicate these tool sets. Tint controls the spawn egg and is exposed to integrations. It does not recolor the entity skin.
 
-As the config system is based on `Jupiter`, the config will only save needed data. You can change config by using client
-side GUI through mod menu. (Requires server operator permission.)
+The generated client pack aliases donor images without copying them to disk. Override individual files under `assets/iceandfire/textures/entity/rimedragon/`, for example `rime_pale_1.png`, `rime_pale_1_eyes.png`, `rime_pale_1_sleeping.png`, `male_rime_pale.png` or `egg_rime_pale.png`. Stages range from 1 to 5. The generated server pack supplies replaceable tags, forge recipes, block drops and scale crafts. The rime example creates `iceandfire:rime_dragon`, `iceandfire:dragonegg_rime_pale`, `iceandfire:dragonforge_rime_core_disabled` and `iceandfire:dragonsteel_rime_ingot` among other IDs.
 
-### How to change biome configs
+### Java integrations
 
-Change biome tags by using datapacks.
+Read `DragonCatalog.all()` from a low priority NeoForge `NewRegistryEvent` listener or later. The default resources use the lowest pack priority. A block entity may implement `DragonBreathReceiver`, call its static `request` method from server ticks, and award work exclusively on `onBreathContact`. Range checks, visibility and target ownership are shared. Returning false from `wantsBreath` releases an occupied dragon. Rate limit repeated contacts in your receiver.
+
+## Credits
+
+Based on [Ice and Fire Community Edition](https://github.com/IAFEnvoy/IceAndFire-CE/tree/38b449770fead65164ad60f14392742b4d711c2a) by IAFEnvoy, xiaowu, uoay, aelux and contributors, derived from [Ice and Fire](https://github.com/AlexModGuy/Ice_and_Fire) by AlexModGuy and Raptorfarian. Please direct issues about this branch to this fork. See [NOTICE](NOTICE.md), [LICENSE](LICENSE) and [full license texts](LICENSES). Older documents in the history and upstream project notes describe upstream features and may cover content outside this branch.

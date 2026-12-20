@@ -24,9 +24,9 @@ public class DragonFleshItem extends Item {
     @Override
     public @NotNull ItemStack finishUsingItem(@NotNull ItemStack stack, Level world, @NotNull LivingEntity living) {
         if (!world.isClientSide) {
-            if (this.type == IafDragonTypes.FIRE)
+            if (this.type.archetype() == IafDragonTypes.FIRE)
                 living.igniteForSeconds(5);
-            else if (this.type == IafDragonTypes.ICE)
+            else if (this.type.archetype() == IafDragonTypes.ICE)
                 living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
             else {
                 LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(living.level());

@@ -2,8 +2,6 @@ package com.iafenvoy.iceandfire.regression;
 
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.*;
-import com.iafenvoy.iceandfire.entity.pathfinding.DeathWormNodeMaker;
-import com.iafenvoy.iceandfire.entity.util.StymphalianBirdFlock;
 import com.iafenvoy.iceandfire.item.block.DragonForgeCoreBlock;
 import com.iafenvoy.iceandfire.item.block.ReturningStateBlock;
 import com.iafenvoy.iceandfire.item.block.entity.*;
@@ -29,11 +27,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -247,23 +243,6 @@ public final class IssueRegressionTests {
         return dragon;
     }
 
-    @GameTest(template = "regression_empty")
-    public static void birdFlightSurvivesAnEmptyFlock(GameTestHelper helper) throws Exception {
-        var bird = helper.spawnWithNoFreeWill(IafEntities.STYMPHALIAN_BIRD.get(), POS);
-        var leader = helper.spawnWithNoFreeWill(IafEntities.STYMPHALIAN_BIRD.get(), POS.above());
-        var flock = StymphalianBirdFlock.createFlock(leader);
-        leader.flock = flock;
-        leader.discard();
-        bird.flock = flock;
-        var speed = StymphalianBirdEntity.class.getDeclaredMethod("getFlySpeed", boolean.class);
-        speed.setAccessible(true);
-        helper.assertTrue((float) speed.invoke(bird, false) == 2F, "Leaderless flight did not use the normal speed");
-        bird.setFlying(true);
-        bird.airTarget = bird.blockPosition().above(5);
-        bird.aiStep();
-        helper.assertTrue(Double.isFinite(bird.getDeltaMovement().lengthSqr()), "Leaderless flight produced invalid motion");
-        helper.succeed();
-    }
 
     @GameTest(template = "regression_empty")
     public static void dragonCorpsesRemainHarvestable(GameTestHelper helper) {
@@ -302,39 +281,6 @@ public final class IssueRegressionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "regression_empty", timeoutTicks = 500)
-    public static void hippogryphFliesWithinLocalAltitudeAndLands(GameTestHelper helper) {
-        // Keep the flight arena ticking when it crosses the test world's active chunk boundary.
-        // Put it above the other fixtures so tests cannot obstruct each other.
-        var floor = POS.above(32);
-        var arenaChunk = new net.minecraft.world.level.ChunkPos(helper.absolutePos(floor).getX() >> 4, helper.absolutePos(floor).getZ() >> 4);
-        var forced = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
-            var chunk = new net.minecraft.world.level.ChunkPos(arenaChunk.x + x, arenaChunk.z + z);
-            if (helper.getLevel().setChunkForced(chunk.x, chunk.z, true)) forced.add(chunk);
-        }
-        for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++)
-            helper.setBlock(floor.offset(x, 0, z), Blocks.STONE);
-        var hippo = helper.spawn(IafEntities.HIPPOGRYPH.get(), floor.above(6));
-        hippo.setNoAi(false);
-        hippo.setTame(true, false);
-        hippo.getRandom().setSeed(291);
-        hippo.setHovering(true);
-        double startY = hippo.getY(), startX = hippo.getX(), startZ = hippo.getZ();
-        double[] distance = {0};
-        helper.onEachTick(() -> {
-            helper.assertTrue(hippo.getY() <= startY + 14, "Hippogryph climbed without an altitude target");
-            helper.assertTrue(hippo.getDeltaMovement().y >= -0.4, "Hippogryph stopped flying before touchdown");
-            distance[0] = Math.max(distance[0], Math.hypot(hippo.getX() - startX, hippo.getZ() - startZ));
-            if (helper.getTick() > 40 && hippo.onGround() && !hippo.isFlying() && !hippo.isHovering()) {
-                helper.assertTrue(distance[0] > 1, "Hippogryph hovered without selecting a flight destination");
-                helper.assertTrue(!hippo.isNoGravity(), "Landing did not restore gravity");
-                hippo.discard();
-                forced.forEach(chunk -> helper.getLevel().setChunkForced(chunk.x, chunk.z, false));
-                helper.succeed();
-            }
-        });
-    }
 
     @GameTest(template = "regression_empty")
     public static void gravelTransformsUseTheCommonTag(GameTestHelper helper) {
@@ -641,37 +587,7 @@ public final class IssueRegressionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "regression_empty")
-    public static void jarSendsInitialStateAndReleasesOnce(GameTestHelper helper) {
-        helper.setBlock(POS, IafBlocks.JAR_EMPTY.get());
-        JarBlockEntity jar = helper.getBlockEntity(POS);
-        jar.hasPixie = true;
-        jar.pixieType = 3;
-        jar.hasProduced = true;
-        jar.pixieItems.set(0, new ItemStack(Items.DIAMOND));
-        var registries = helper.getLevel().registryAccess();
-        CompoundTag initial = jar.getUpdateTag(registries);
-        helper.assertTrue(initial.getBoolean("HasPixie") && initial.getInt("PixieType") == 3 && initial.getBoolean("HasProduced"), "initial jar sync omitted state");
-        jar.releasePixie();
-        jar.releasePixie();
-        helper.assertTrue(!jar.hasPixie && !jar.hasProduced && jar.pixieItems.getFirst().isEmpty(), "jar release retained saved contents");
-        var pixies = helper.getLevel().getEntitiesOfClass(PixieEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(POS)).inflate(3));
-        helper.assertTrue(pixies.size() == 1 && pixies.getFirst().getMainHandItem().is(Items.DIAMOND), "release must create exactly one pixie with its item");
-        helper.succeed();
-    }
 
-    @GameTest(template = "regression_empty")
-    public static void multipartScaleKeepsRegisteredParts(GameTestHelper helper) {
-        SeaSerpentEntity serpent = helper.spawnWithNoFreeWill(IafEntities.SEA_SERPENT.get(), POS);
-        var parts = serpent.getParts().clone();
-        serpent.updateScale(2);
-        serpent.updateScale(4);
-        for (int i = 0; i < parts.length; i++) {
-            helper.assertTrue(parts[i] == serpent.getParts()[i], "scale replaced multipart identity");
-            helper.assertTrue(helper.getLevel().getPartEntities().contains(parts[i]), "current part is absent from the server registry");
-        }
-        helper.succeed();
-    }
 
     @GameTest(template = "regression_empty")
     public static void lightningDragonsteelArmorUsesLightningIngots(GameTestHelper helper) {
@@ -687,42 +603,7 @@ public final class IssueRegressionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "regression_empty")
-    public static void wormChecksTheWholeVolume(GameTestHelper helper) throws Exception {
-        var mob = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-        BlockPos origin = helper.absolutePos(POS);
-        for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++)
-            helper.setBlock(POS.offset(x, y, z), Blocks.SAND);
-        helper.setBlock(POS, Blocks.STONE); // The last voxel is passable; the first is blocked.
-        DeathWormNodeMaker evaluator = new DeathWormNodeMaker();
-        evaluator.prepare(new PathNavigationRegion(helper.getLevel(), origin.offset(-2, -2, -2), origin.offset(4, 4, 4)), mob);
-        for (String field : new String[]{"entityWidth", "entityHeight", "entityDepth"}) {
-            var size = net.minecraft.world.level.pathfinder.NodeEvaluator.class.getDeclaredField(field);
-            size.setAccessible(true);
-            size.setInt(evaluator, 2);
-        }
-        var isFree = DeathWormNodeMaker.class.getDeclaredMethod("isFree", int.class, int.class, int.class);
-        isFree.setAccessible(true);
-        helper.assertTrue(isFree.invoke(evaluator, origin.getX(), origin.getY(), origin.getZ()) == PathType.BLOCKED, "solid voxel inside worm volume was ignored");
-        evaluator.done();
-        helper.succeed();
-    }
 
-    @GameTest(template = "regression_empty")
-    public static void flockElectsALiveLeaderAfterRemoval(GameTestHelper helper) {
-        StymphalianBirdEntity first = helper.spawnWithNoFreeWill(IafEntities.STYMPHALIAN_BIRD.get(), POS);
-        StymphalianBirdEntity second = helper.spawnWithNoFreeWill(IafEntities.STYMPHALIAN_BIRD.get(), POS.above());
-        var flock = StymphalianBirdFlock.createFlock(first);
-        first.flock = flock;
-        second.flock = flock;
-        flock.addToFlock(second);
-        flock.addToFlock(second);
-        first.discard();
-        helper.assertTrue(flock.getLeader() == second, "removed leader was retained or reselected");
-        second.discard();
-        helper.assertTrue(flock.getLeader() == null, "empty flock retained a leader");
-        helper.succeed();
-    }
 
     @GameTest(template = "regression_empty")
     public static void transformedBlocksReceiveRandomTicks(GameTestHelper helper) {
@@ -838,38 +719,15 @@ public final class IssueRegressionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "regression_empty")
-    public static void sceptersChargeTheCorrectStackAndSyncRemoval(GameTestHelper helper) throws Exception {
-        var first = helper.makeMockPlayer(GameType.SURVIVAL);
-        var second = helper.makeMockPlayer(GameType.SURVIVAL);
-        var target = helper.spawnWithNoFreeWill(EntityType.COW, POS);
-        first.setPos(target.position().add(0, 0, -3));
-        second.setPos(target.position().add(0, 0, -3));
-        first.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-        second.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-        var scepter = IafItems.COCKATRICE_SCEPTER.get();
-        ItemStack firstStack = new ItemStack(scepter), secondStack = new ItemStack(scepter);
-        first.setItemInHand(InteractionHand.MAIN_HAND, firstStack);
-        second.setItemInHand(InteractionHand.MAIN_HAND, secondStack);
-        var firstData = com.iafenvoy.iceandfire.data.component.MiscData.get(first);
-        firstData.addScepterTarget(target);
-        firstData.isDirty();
-        first.tickCount = 20;
-        scepter.onUseTick(helper.getLevel(), first, firstStack, 100);
-        helper.assertTrue(firstStack.getDamageValue() == 1 && secondStack.getDamageValue() == 0, "scepter durability crossed users");
-        scepter.releaseUsing(secondStack, helper.getLevel(), second, 100);
-        helper.assertTrue(secondStack.getDamageValue() == 0, "another player paid the first user's durability");
-        scepter.releaseUsing(firstStack, helper.getLevel(), first, 100);
-        helper.assertTrue(firstData.getTargetedByScepters().isEmpty() && firstData.isDirty(), "release did not synchronize target removal");
-        helper.succeed();
-    }
 
     @GameTest(template = "regression_empty")
     public static void mountControlsIgnoreClientCoordinates(GameTestHelper helper) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        var worm = helper.spawnWithNoFreeWill(IafEntities.DEATH_WORM.get(), POS);
-        player.startRiding(worm, true);
-        var position = worm.position();
+        var mount = helper.spawnWithNoFreeWill(IafEntities.FIRE_DRAGON.get(), POS);
+        mount.setAgeInDays(80);
+        mount.tame(player);
+        player.startRiding(mount, true);
+        var position = mount.position();
         var context = (net.neoforged.neoforge.network.handling.IPayloadContext) java.lang.reflect.Proxy.newProxyInstance(
                 IssueRegressionTests.class.getClassLoader(), new Class[]{net.neoforged.neoforge.network.handling.IPayloadContext.class},
                 (proxy, method, arguments) -> switch (method.getName()) {
@@ -881,29 +739,15 @@ public final class IssueRegressionTests {
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         com.iafenvoy.iceandfire.network.ServerNetworkHandlers.handleDragonControl(
-                new com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload(worm.getId(), (byte) 1, new BlockPos(29000000, 100, 29000000)), context);
-        helper.assertTrue(worm.position().equals(position) && worm.getControlState() == 1, "control packet moved the mount or rejected its rider");
+                new com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload(mount.getId(), (byte) 1, new BlockPos(29000000, 100, 29000000)), context);
+        helper.assertTrue(mount.position().equals(position) && mount.getControlState() == 1, "control packet moved the mount or rejected its rider");
         player.stopRiding();
         com.iafenvoy.iceandfire.network.ServerNetworkHandlers.handleDragonControl(
-                new com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload(worm.getId(), (byte) 2, BlockPos.ZERO), context);
-        helper.assertTrue(worm.getControlState() == 1, "non-rider changed the control state");
+                new com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload(mount.getId(), (byte) 2, BlockPos.ZERO), context);
+        helper.assertTrue(mount.getControlState() == 1, "non-rider changed the control state");
         helper.succeed();
     }
 
-    @GameTest(template = "regression_empty")
-    public static void offhandGhostSwordUsesTheOffhandStack(GameTestHelper helper) {
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setPos(helper.absolutePos(POS).getCenter());
-        ItemStack main = new ItemStack(Items.DIAMOND_PICKAXE), offhand = new ItemStack(IafItems.GHOST_SWORD.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, main);
-        player.setItemInHand(InteractionHand.OFF_HAND, offhand);
-        player.swing(InteractionHand.OFF_HAND);
-        helper.assertTrue(main.getDamageValue() == 0 && offhand.getDamageValue() == 1, "ghost sword used the wrong hand's durability");
-        var shots = helper.getLevel().getEntitiesOfClass(GhostSwordEntity.class,
-                new net.minecraft.world.phys.AABB(helper.absolutePos(POS)).inflate(4));
-        helper.assertTrue(shots.size() == 1 && shots.getFirst().getBaseDamage() > 0, "offhand swing failed to spawn a damaging projectile");
-        helper.succeed();
-    }
 
     @GameTest(template = "regression_empty", timeoutTicks = 100)
     public static void crystalCanSummonAnOwnedDragonAcrossDimensions(GameTestHelper helper) {

@@ -31,21 +31,6 @@ public final class ServerNetworkHandlers {
                             }
                         }
                     }
-                    case HippogryphEntity hippogryph -> {
-                        if (hippogryph.isOwnedBy(player))
-                            hippogryph.setControlState(payload.controlState());
-                    }
-                    case HippocampusEntity hippo -> {
-                        if (hippo.isOwnedBy(player))
-                            hippo.setControlState(payload.controlState());
-                    }
-                    case DeathWormEntity deathWorm -> {
-                        deathWorm.setControlState(payload.controlState());
-                    }
-                    case AmphithereEntity amphithere -> {
-                        if (amphithere.isOwnedBy(player))
-                            amphithere.setControlState(payload.controlState());
-                    }
                     default -> {
                     }
                 }

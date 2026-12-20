@@ -1,8 +1,6 @@
 {
   "replace": false,
   "values": [
-    "iceandfire:silver_shovel",
-    "iceandfire:copper_shovel",
     "iceandfire:dragonbone_shovel",
     "iceandfire:dragonsteel_fire_shovel",
     "iceandfire:dragonsteel_ice_shovel",

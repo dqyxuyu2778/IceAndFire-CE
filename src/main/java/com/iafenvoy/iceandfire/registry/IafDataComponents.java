@@ -1,11 +1,9 @@
 package com.iafenvoy.iceandfire.registry;
 
 import com.iafenvoy.iceandfire.IceAndFire;
-import com.iafenvoy.iceandfire.data.HippogryphType;
 import com.iafenvoy.iceandfire.item.component.BestiaryPageComponent;
 import com.iafenvoy.iceandfire.item.component.DragonHornComponent;
 import com.iafenvoy.iceandfire.item.component.DragonSkullComponent;
-import com.iafenvoy.iceandfire.item.component.StoneStatusComponent;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -30,9 +28,6 @@ public final class IafDataComponents {
             .persistent(Unit.CODEC)
             .networkSynchronized(StreamCodec.unit(Unit.INSTANCE))
     );
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<HippogryphType>> HIPPOGRYPH_EGG = register("hippogryph_egg", DataComponentType.<HippogryphType>builder()
-            .persistent(IafRegistries.HIPPOGRYPH_TYPE.byNameCodec())
-    );
     //FIXME::Data Fix For Crystal
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompoundTag>> NBT_COMPOUND = register("nbt_compound", DataComponentType.<CompoundTag>builder()
             .persistent(CompoundTag.CODEC)
@@ -48,9 +43,6 @@ public final class IafDataComponents {
     );
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<DragonSkullComponent>> DRAGON_SKULL = register("dragon_skull", DataComponentType.<DragonSkullComponent>builder()
             .persistent(DragonSkullComponent.CODEC)
-    );
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<StoneStatusComponent>> STONE_STATUS = register("stone_status", DataComponentType.<StoneStatusComponent>builder()
-            .persistent(StoneStatusComponent.CODEC)
     );
 
     public static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String id, DataComponentType.Builder<T> builder) {

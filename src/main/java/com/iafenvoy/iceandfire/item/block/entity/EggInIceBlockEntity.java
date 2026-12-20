@@ -3,7 +3,6 @@ package com.iafenvoy.iceandfire.item.block.entity;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.data.DragonColor;
 import com.iafenvoy.iceandfire.entity.DragonEggEntity;
-import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.iceandfire.registry.IafBlockEntities;
 import com.iafenvoy.iceandfire.registry.IafEntities;
 import net.minecraft.core.BlockPos;
@@ -36,7 +35,7 @@ public class EggInIceBlockEntity extends BlockEntity {
         entityEggInIce.age++;
         if (entityEggInIce.age >= IafCommonConfig.INSTANCE.dragon.eggBornTime.getValue() && entityEggInIce.type != null && !entityEggInIce.spawned)
             if (!level.isClientSide) {
-                IceDragonEntity dragon = IafEntities.ICE_DRAGON.get().create(level);
+                var dragon = entityEggInIce.type.getType().createEntity(level);
                 assert dragon != null;
                 dragon.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
                 dragon.setVariant(entityEggInIce.type.getName());

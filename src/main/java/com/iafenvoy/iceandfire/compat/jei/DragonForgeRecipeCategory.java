@@ -22,9 +22,13 @@ abstract public class DragonForgeRecipeCategory extends AbstractRecipeCategory<D
     private final IDrawable overlay;
 
     public DragonForgeRecipeCategory(IGuiHelper guiHelper, RecipeType<DragonForgeRecipe> recipeType, String forgeType, IDrawable icon) {
+        this(guiHelper, recipeType, forgeType, icon, Component.translatable("jei." + IceAndFire.MOD_ID + ".dragon_forge_" + forgeType));
+    }
+
+    public DragonForgeRecipeCategory(IGuiHelper guiHelper, RecipeType<DragonForgeRecipe> recipeType, String forgeType, IDrawable icon, Component title) {
         super(
                 recipeType,
-                Component.translatable("jei." + IceAndFire.MOD_ID + ".dragon_forge_" + forgeType),
+                title,
                 icon,
                 170, 79
         );

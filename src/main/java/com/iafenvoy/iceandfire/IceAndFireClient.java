@@ -5,7 +5,6 @@ import com.iafenvoy.iceandfire.config.IafClientConfig;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.registry.IafRenderers;
 import com.iafenvoy.iceandfire.screen.gui.bestiary.BestiaryScreen;
-import com.iafenvoy.integration.IntegrationExecutor;
 import com.iafenvoy.jupiter.ConfigManager;
 import com.iafenvoy.jupiter.render.screen.ConfigSelectScreen;
 import net.minecraft.network.chat.Component;
@@ -30,7 +29,7 @@ public class IceAndFireClient {
     public IceAndFireClient() {
         ConfigManager.getInstance().registerConfigHandler(IafClientConfig.INSTANCE);
 
-        IntegrationExecutor.runWhenLoad("ponder", () -> IceAndFirePonderPlugin::init);
+        if (net.neoforged.fml.ModList.get().isLoaded("ponder")) IceAndFirePonderPlugin.init();
     }
 
     @SubscribeEvent
@@ -43,7 +42,6 @@ public class IceAndFireClient {
     public static void init(FMLClientSetupEvent event) {
         IafRenderers.registerModelPredicates();
         IafRenderers.registerArmorRenderers();
-        IafRenderers.registerItemRenderers();
 
 
         ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (container, parent) -> ConfigSelectScreen.builder(Component.translatable("config.iceandfire.title"), parent).server(IafCommonConfig.INSTANCE).client(IafClientConfig.INSTANCE).build());

@@ -15,8 +15,6 @@ public final class NetworkManager {
 
         registrar.playToClient(DragonSetBurnBlockS2CPayload.ID, DragonSetBurnBlockS2CPayload.CODEC, ClientNetworkHandlers::handleDragonSetBurnBlock);
         registrar.playToClient(LightningBoltS2CPayload.ID, LightningBoltS2CPayload.CODEC, ClientNetworkHandlers::handleLightningBolt);
-        registrar.playToClient(UpdatePixieHouseS2CPayload.ID, UpdatePixieHouseS2CPayload.CODEC, ClientNetworkHandlers::handleUpdatePixieHouse);
-        registrar.playToClient(UpdatePixieJarS2CPayload.ID, UpdatePixieJarS2CPayload.CODEC, ClientNetworkHandlers::handleUpdatePixieJar);
         registrar.playToClient(UpdatePodiumS2CPayload.ID, UpdatePodiumS2CPayload.CODEC, ClientNetworkHandlers::handleUpdatePodium);
 
         registrar.playToServer(DragonControlC2SPayload.ID, DragonControlC2SPayload.CODEC, ServerNetworkHandlers::handleDragonControl);

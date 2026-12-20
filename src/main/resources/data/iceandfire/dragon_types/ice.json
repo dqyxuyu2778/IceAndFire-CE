@@ -1,0 +1,30 @@
+{
+  "id": "ice",
+  "base": "ice",
+  "name": "Ice",
+  "zh_name": "冰",
+  "tint": "#91E4FF",
+  "piscivore": true,
+  "variants": [
+    {
+      "id": "blue",
+      "skin": "blue",
+      "formatting": "aqua"
+    },
+    {
+      "id": "white",
+      "skin": "white",
+      "formatting": "white"
+    },
+    {
+      "id": "sapphire",
+      "skin": "sapphire",
+      "formatting": "blue"
+    },
+    {
+      "id": "silver",
+      "skin": "silver",
+      "formatting": "dark_gray"
+    }
+  ]
+}

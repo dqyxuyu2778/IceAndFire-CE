@@ -1,5 +1,7 @@
 package com.iafenvoy.iceandfire.entity;
 
+import com.iafenvoy.iceandfire.registry.CustomDragons;
+import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.util.dragon.DragonUtils;
@@ -45,7 +47,11 @@ public class FireDragonEntity extends DragonBaseEntity {
     public static final ResourceLocation SKELETON_LOOT = ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "entities/dragon/fire_dragon_skeleton");
 
     public FireDragonEntity(EntityType<? extends FireDragonEntity> t, Level worldIn) {
-        super(t, worldIn, IafDragonTypes.FIRE, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
+        this(t, worldIn, IafDragonTypes.FIRE);
+    }
+
+    public FireDragonEntity(EntityType<? extends FireDragonEntity> t, Level worldIn, DragonType species) {
+        super(t, worldIn, species, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
         this.setPathfindingMalus(PathType.LAVA, 8.0F);
         ANIMATION_SPEAK = Animation.create(20);
@@ -413,21 +419,21 @@ public class FireDragonEntity extends DragonBaseEntity {
 
     @Override
     public Item getSkull() {
-        return IafItems.DRAGON_SKULL_FIRE.get();
+        return this.dragonType.getSkullItem();
     }
 
     @Override
     public Item getBloodItem() {
-        return IafItems.FIRE_DRAGON_BLOOD.get();
+        return CustomDragons.drop(this.dragonType, "blood", IafItems.FIRE_DRAGON_BLOOD);
     }
 
     @Override
     public Item getFleshItem() {
-        return IafItems.FIRE_DRAGON_FLESH.get();
+        return CustomDragons.drop(this.dragonType, "flesh", IafItems.FIRE_DRAGON_FLESH);
     }
 
     @Override
     public ItemLike getHeartItem() {
-        return IafItems.FIRE_DRAGON_HEART.get();
+        return CustomDragons.drop(this.dragonType, "heart", IafItems.FIRE_DRAGON_HEART);
     }
 }

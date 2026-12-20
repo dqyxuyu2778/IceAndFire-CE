@@ -2,7 +2,6 @@ package com.iafenvoy.iceandfire.render.entity.feature;
 
 import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
-import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
 import com.iafenvoy.iceandfire.registry.IafDragonTypes;
 import com.iafenvoy.uranus.client.model.AdvancedModelBox;
 import com.iafenvoy.uranus.client.model.TabulaModel;
@@ -29,11 +28,9 @@ import java.util.List;
 
 public class DragonRiderFeatureRenderer<T extends DragonBaseEntity> extends RenderLayer<T, TabulaModel<T>> {
     public static final List<Entity> RENDERING_RIDERS = new ArrayList<>();
-    private final boolean excludeDreadQueenMob;
 
-    public DragonRiderFeatureRenderer(MobRenderer<T, TabulaModel<T>> renderIn, boolean excludeDreadQueenMob) {
+    public DragonRiderFeatureRenderer(MobRenderer<T, TabulaModel<T>> renderIn) {
         super(renderIn);
-        this.excludeDreadQueenMob = excludeDreadQueenMob;
     }
 
     @Override
@@ -43,7 +40,6 @@ public class DragonRiderFeatureRenderer<T extends DragonBaseEntity> extends Rend
             float dragonScale = dragon.getRenderSize() / 3;
             for (Entity passenger : dragon.getPassengers()) {
                 boolean prey = dragon.getControllingPassenger() == null || dragon.getControllingPassenger().getId() != passenger.getId();
-                if (this.excludeDreadQueenMob && passenger instanceof DreadQueenEntity) prey = false;
                 float riderRot = passenger.yRotO + (passenger.getYRot() - passenger.yRotO) * partialTicks;
                 int animationTicks = 0;
                 if (dragon.getAnimation() == DragonBaseEntity.ANIMATION_SHAKEPREY)
@@ -109,7 +105,7 @@ public class DragonRiderFeatureRenderer<T extends DragonBaseEntity> extends Rend
     }
 
     private void offsetPerDragonType(DragonType dragonType, PoseStack stackIn) {
-        if (dragonType == IafDragonTypes.LIGHTNING)
+        if (dragonType.archetype() == IafDragonTypes.LIGHTNING)
             stackIn.translate(0.1F, -0.2F, -0.1F);
     }
 

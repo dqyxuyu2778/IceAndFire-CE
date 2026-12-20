@@ -4,7 +4,6 @@ import com.google.common.base.Predicate;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.*;
 import com.iafenvoy.iceandfire.entity.util.IDeadMob;
-import com.iafenvoy.iceandfire.registry.IafBlocks;
 import com.iafenvoy.iceandfire.registry.tag.IafBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -12,7 +11,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
@@ -135,92 +133,14 @@ public class DragonUtils {
         return (LivingEntity) pointedEntity;
     }
 
-    public static BlockPos getBlockInViewStymphalian(StymphalianBirdEntity bird) {
-        float radius = 0.75F * (0.7F * 6) * -3 - bird.getRandom().nextInt(24);
-        float neg = bird.getRandom().nextBoolean() ? 1 : -1;
-        float renderYawOffset = bird.flock != null && !bird.flock.isLeader(bird) ? getStymphalianFlockDirection(bird) : bird.yBodyRot;
-        float angle = (0.01745329251F * renderYawOffset) + 3.15F + (bird.getRandom().nextFloat() * neg);
-        double extraX = radius * Mth.sin((float) (Math.PI + angle));
-        double extraZ = radius * Mth.cos(angle);
-        BlockPos radialPos = getStymphalianFearPos(bird, BlockPos.containing(bird.getX() + extraX, 0, bird.getZ() + extraZ));
-        BlockPos ground = bird.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, radialPos);
-        int distFromGround = (int) bird.getY() - ground.getY();
-        int flightHeight = Math.min(IafCommonConfig.INSTANCE.stymphalianBird.flightHeight.getValue(), ground.getY() + bird.getRandom().nextInt(16));
-        BlockPos newPos = radialPos.above(distFromGround > 16 ? flightHeight : (int) bird.getY() + bird.getRandom().nextInt(16) + 1);
-        if (bird.getDistanceSquared(Vec3.atCenterOf(newPos)) > 6 && !bird.isTargetBlocked(Vec3.atCenterOf(newPos)))
-            return newPos;
-        return null;
-    }
-
-    private static BlockPos getStymphalianFearPos(StymphalianBirdEntity bird, BlockPos fallback) {
-        if (bird.getVictor() != null && bird.getVictor() instanceof PathfinderMob pathAware) {
-            Vec3 Vector3d = DefaultRandomPos.getPosAway(pathAware, 16, IafCommonConfig.INSTANCE.stymphalianBird.flightHeight.getValue(), new Vec3(bird.getVictor().getX(), bird.getVictor().getY(), bird.getVictor().getZ()));
-            if (Vector3d != null) {
-                BlockPos pos = BlockPos.containing(Vector3d);
-                return new BlockPos(pos.getX(), 0, pos.getZ());
-            }
-        }
-        return fallback;
-    }
-
-    private static float getStymphalianFlockDirection(StymphalianBirdEntity bird) {
-        StymphalianBirdEntity leader = bird.flock.getLeader();
-        if (bird.distanceToSqr(leader) > 2) {
-            double d0 = leader.getX() - bird.getX();
-            double d2 = leader.getZ() - bird.getZ();
-            float f = (float) (Mth.atan2(d2, d0) * (180D / Math.PI)) - 90.0F;
-            float degrees = Mth.wrapDegrees(f - bird.getYRot());
-
-            return bird.getYRot() + degrees;
-        } else return leader.yBodyRot;
-    }
-
-    public static BlockPos getBlockInTargetsViewCockatrice(CockatriceEntity cockatrice, LivingEntity target) {
-        float radius = 10 + cockatrice.getRandom().nextInt(10);
-        float angle = (0.01745329251F * target.yHeadRot);
-        double extraX = radius * Mth.sin((float) (Math.PI + angle));
-        double extraZ = radius * Mth.cos(angle);
-        BlockPos radialPos = BlockPos.containing(target.getX() + extraX, 0, target.getZ() + extraZ);
-        BlockPos ground = target.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, radialPos);
-        if (cockatrice.distanceToSqr(Vec3.atCenterOf(ground)) > 30 && !cockatrice.isTargetBlocked(Vec3.atCenterOf(ground)))
-            return ground;
-        return target.blockPosition();
-    }
 
 
-    public static BlockPos getBlockInTargetsViewGhost(GhostEntity ghost, LivingEntity target) {
-        float radius = 4 + ghost.getRandom().nextInt(5);
-        float angle = (0.01745329251F * (target.yHeadRot + 90F + ghost.getRandom().nextInt(180)));
-        double extraX = radius * Mth.sin((float) (Math.PI + angle));
-        double extraZ = radius * Mth.cos(angle);
-        if (ghost.distanceToSqr(Vec3.atCenterOf(BlockPos.containing(target.getX() + extraX, target.getY(), target.getZ() + extraZ))) > 30)
-            return BlockPos.containing(target.getX() + extraX, target.getY(), target.getZ() + extraZ);
-        return ghost.blockPosition();
-    }
-
-    public static BlockPos getBlockInTargetsViewGorgon(GorgonEntity cockatrice, LivingEntity target) {
-        float radius = 6;
-        float angle = (0.01745329251F * target.yHeadRot);
-        double extraX = radius * Mth.sin((float) (Math.PI + angle));
-        double extraZ = radius * Mth.cos(angle);
-        BlockPos radialPos = BlockPos.containing(target.getX() + extraX, target.getY(), target.getZ() + extraZ);
-        if (cockatrice.distanceToSqr(Vec3.atCenterOf(radialPos)) < 300 && !cockatrice.isTargetBlocked(Vec3.atCenterOf(radialPos).add(0, 0.75, 0)))
-            return radialPos;
-        return target.blockPosition();
-    }
 
 
-    public static BlockPos getBlockInTargetsViewSeaSerpent(SeaSerpentEntity serpent, LivingEntity target) {
-        float radius = 10 * serpent.getSeaSerpentScale() + serpent.getRandom().nextInt(10);
-        float angle = (0.01745329251F * target.yHeadRot);
-        double extraX = radius * Mth.sin((float) (Math.PI + angle));
-        double extraZ = radius * Mth.cos(angle);
-        BlockPos radialPos = BlockPos.containing(target.getX() + extraX, 0, target.getZ() + extraZ);
-        BlockPos ground = target.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, radialPos);
-        if (serpent.distanceToSqr(Vec3.atCenterOf(ground)) > 30)
-            return ground;
-        return target.blockPosition();
-    }
+
+
+
+
 
     public static boolean canTameDragonAttack(TamableAnimal dragon, Entity entity) {
         if (isVillager(entity)) return false;
@@ -259,16 +179,16 @@ public class DragonUtils {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public static boolean hasSameOwner(TamableAnimal cockatrice, Entity entity) {
+    public static boolean hasSameOwner(TamableAnimal animal, Entity entity) {
         if (entity instanceof TamableAnimal tameable)
-            return tameable.getOwnerUUID() != null && cockatrice.getOwnerUUID() != null && tameable.getOwnerUUID().equals(cockatrice.getOwnerUUID());
+            return tameable.getOwnerUUID() != null && animal.getOwnerUUID() != null && tameable.getOwnerUUID().equals(animal.getOwnerUUID());
         return false;
     }
 
     public static boolean isAlive(final LivingEntity entity) {
         if (entity instanceof DragonBaseEntity dragon && dragon.isMobDead())
             return false;
-        return (!(entity instanceof IDeadMob deadMob) || !deadMob.isMobDead()) && !GorgonEntity.isStoneMob(entity);
+        return (!(entity instanceof IDeadMob deadMob) || !deadMob.isMobDead());
     }
 
 
@@ -322,13 +242,4 @@ public class DragonUtils {
         return def;
     }
 
-    public static boolean isDreadBlock(BlockState state) {
-        Block block = state.getBlock();
-        return block == IafBlocks.DREAD_STONE.get() || block == IafBlocks.DREAD_STONE_BRICKS.get() || block == IafBlocks.DREAD_STONE_BRICKS_CHISELED.get() ||
-                block == IafBlocks.DREAD_STONE_BRICKS_CRACKED.get() || block == IafBlocks.DREAD_STONE_BRICKS_MOSSY.get() || block == IafBlocks.DREAD_STONE_TILE.get() ||
-                block == IafBlocks.DREAD_STONE_FACE.get() || block == IafBlocks.DREAD_TORCH.get() || block == IafBlocks.DREAD_STONE_BRICKS_STAIRS.get() ||
-                block == IafBlocks.DREAD_STONE_BRICKS_SLAB.get() || block == IafBlocks.DREADWOOD_LOG.get() ||
-                block == IafBlocks.DREADWOOD_PLANKS.get() || block == IafBlocks.DREADWOOD_PLANKS_LOCK.get() ||
-                block == IafBlocks.DREAD_SPAWNER.get();
-    }
 }

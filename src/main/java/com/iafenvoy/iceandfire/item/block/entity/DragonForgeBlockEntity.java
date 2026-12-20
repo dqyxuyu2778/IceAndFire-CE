@@ -184,22 +184,13 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
         return IafDragonTypes.FIRE;
     }
 
-    public int getFireType(Block block) {
-        if (block == IafBlocks.DRAGONFORGE_FIRE_CORE.get() || block == IafBlocks.DRAGONFORGE_FIRE_CORE_DISABLED.get())
-            return 0;
-        if (block == IafBlocks.DRAGONFORGE_ICE_CORE.get() || block == IafBlocks.DRAGONFORGE_ICE_CORE_DISABLED.get())
-            return 1;
-        if (block == IafBlocks.DRAGONFORGE_LIGHTNING_CORE.get() || block == IafBlocks.DRAGONFORGE_LIGHTNING_CORE_DISABLED.get())
-            return 2;
-        return 0;
-    }
 
     public double getMaxCookTime() {
         return this.getCurrentRecipe().map(DragonForgeRecipe::getCookTime).orElse(100);
     }
 
     private Block getDefaultOutput() {
-        return this.getDragonType() == IafDragonTypes.ICE ? IafBlocks.DRAGON_ICE.get() : IafBlocks.ASH.get();
+        return this.getDragonType().archetype() == IafDragonTypes.ICE ? IafBlocks.DRAGON_ICE.get() : IafBlocks.ASH.get();
     }
 
     private ItemStack getCurrentResult() {
@@ -296,7 +287,7 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
 
     @Override
     protected @NotNull Component getDefaultName() {
-        return Component.translatable("container.dragonforge_fire" + this.getDragonType().name());
+        return Component.translatable("container.dragonforge_" + this.getDragonType().name());
     }
 
     @Override
@@ -407,12 +398,7 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
         }
 
         public String getTypeID() {
-            return switch (this.owner.getFireType(this.owner.getBlockState().getBlock())) {
-                case 0 -> "fire";
-                case 1 -> "ice";
-                case 2 -> "lightning";
-                default -> "";
-            };
+            return this.owner.getDragonType().name();
         }
     }
 }

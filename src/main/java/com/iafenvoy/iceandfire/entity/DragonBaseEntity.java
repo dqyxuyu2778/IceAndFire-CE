@@ -1,5 +1,6 @@
 package com.iafenvoy.iceandfire.entity;
 
+import com.iafenvoy.iceandfire.api.DragonBreathReceiver;
 import com.google.common.base.Predicate;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
@@ -25,7 +26,6 @@ import com.iafenvoy.iceandfire.render.model.IFChainBuffer;
 import com.iafenvoy.iceandfire.render.model.util.LegSolverQuadruped;
 import com.iafenvoy.iceandfire.screen.menu.DragonMenu;
 import com.iafenvoy.iceandfire.world.DragonPosWorldData;
-import com.iafenvoy.integration.IntegrationExecutor;
 import com.iafenvoy.uranus.animation.Animation;
 import com.iafenvoy.uranus.animation.AnimationHandler;
 import com.iafenvoy.uranus.animation.IAnimatedEntity;
@@ -36,7 +36,6 @@ import com.iafenvoy.uranus.object.entity.pathfinding.raycoms.PathingStuckHandler
 import com.iafenvoy.uranus.object.entity.pathfinding.raycoms.pathjobs.ICustomSizeNavigator;
 import com.iafenvoy.uranus.object.item.FoodUtils;
 import com.iafenvoy.uranus.util.RandomHelper;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -252,6 +251,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     public DragonBaseEntity(EntityType<? extends DragonBaseEntity> t, Level world, DragonType type, double minimumDamage, double maximumDamage, double minimumHealth, double maximumHealth, double minimumSpeed, double maximumSpeed) {
         super(t, world);
         this.dragonType = type;
+        if (!type.colors().isEmpty()) this.setVariant(type.colors().getFirst().getName());
         this.minimumDamage = minimumDamage;
         this.maximumDamage = maximumDamage;
         this.minimumHealth = minimumHealth;
@@ -486,7 +486,10 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
 
     public void updateBurnTarget() {
         if (this.burningTarget != null) {
-            if (this.level().getBlockEntity(this.burningTarget) instanceof DragonForgeInputBlockEntity forge && forge.isAssembled() && forge.canDragonFuel(this)) {
+            var target = this.level().isLoaded(this.burningTarget) ? this.level().getBlockEntity(this.burningTarget) : null;
+            if (target instanceof DragonForgeInputBlockEntity forge && forge.isAssembled() && forge.canDragonFuel(this)
+                    || target instanceof DragonBreathReceiver receiver && receiver.wantsBreath(this)
+                    && DragonBreathReceiver.reachable(this.level(), this.burningTarget, this)) {
                 this.getLookControl().setLookAt(this.burningTarget.getX() + 0.5D, this.burningTarget.getY() + 0.5D, this.burningTarget.getZ() + 0.5D, 180F, 180F);
                 this.breathFireAtPos(this.burningTarget);
                 this.setBreathingFire(true);
@@ -969,7 +972,10 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     }
 
     public void setVariant(String variant) {
-        this.entityData.set(VARIANT, variant);
+        if (this.dragonType != null && !this.dragonType.colors().isEmpty() &&
+                this.dragonType.colors().stream().noneMatch(c -> c.getName().equals(variant))) {
+            this.entityData.set(VARIANT, this.dragonType.colors().getFirst().getName());
+        } else this.entityData.set(VARIANT, variant);
     }
 
     public int getAgeInDays() {
@@ -1114,7 +1120,9 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     }
 
     public boolean isFuelingForge() {
-        return this.burningTarget != null && this.level().getBlockEntity(this.burningTarget) instanceof DragonForgeInputBlockEntity;
+        if (this.burningTarget == null || !this.level().isLoaded(this.burningTarget)) return false;
+        var target = this.level().getBlockEntity(this.burningTarget);
+        return target instanceof DragonForgeInputBlockEntity || target instanceof DragonBreathReceiver;
     }
 
     @Override
@@ -1733,7 +1741,8 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
         this.prevAnimationProgresses[5] = this.ridingProgress;
         this.prevAnimationProgresses[6] = this.tackleProgress;
         //TODO: Better detect logic
-        if (!IntegrationExecutor.getWhenLoad("ponder", () -> () -> this.level() instanceof SchematicLevel, () -> false)) {
+        if (!(this.level().isClientSide && net.neoforged.fml.ModList.get().isLoaded("ponder")
+                && com.iafenvoy.iceandfire.compat.ponder.IceAndFirePonderPlugin.isScene(this.level()))) {
             this.refreshDimensions();
             this.updateParts();
         }
@@ -1969,13 +1978,12 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
 
     @Override
     public boolean canMate(@NotNull Animal otherAnimal) {
-        return otherAnimal instanceof DragonBaseEntity dragon && otherAnimal != this && otherAnimal.getClass() == this.getClass() && (this.isMale() && !dragon.isMale() || !this.isMale() && dragon.isMale());
+        return otherAnimal instanceof DragonBaseEntity dragon && otherAnimal != this && this.dragonType == dragon.dragonType && (this.isMale() && !dragon.isMale() || !this.isMale() && dragon.isMale());
     }
 
-    //FIXME::Do not use id to find types
     public DragonEggEntity createEgg() {
         DragonEggEntity dragon = new DragonEggEntity(IafEntities.DRAGON_EGG.get(), this.level());
-        dragon.setEggType(IafRegistries.DRAGON_COLOR.byId(new Random().nextInt(4) + this.getStartMetaForType()));
+        dragon.setEggType(RandomHelper.randomOne(this.dragonType.colors()));
         dragon.setPos(Mth.floor(this.getX()) + 0.5, Mth.floor(this.getY()) + 1, Mth.floor(this.getZ()) + 0.5);
         return dragon;
     }
@@ -2399,61 +2407,6 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
                 this.setFlying(false);
                 this.setHovering(false);
             }
-        } else if (controllingPassenger instanceof DreadQueenEntity) {
-            // Original logic involves riding
-            Player ridingPlayer = this.getRidingPlayer();
-            if (ridingPlayer != null) {
-                if (this.isGoingUp()) {
-                    if (!this.isFlying() && !this.isHovering()) {
-                        this.spacebarTicks += 2;
-                    }
-                } else if (this.isDismounting()) {
-                    if (this.isFlying() || this.isHovering()) {
-                        this.setDeltaMovement(this.getDeltaMovement().add(0, -0.04, 0));
-                        this.setFlying(false);
-                        this.setHovering(false);
-                    }
-                }
-            }
-            if (!this.isDismounting() && (this.isFlying() || this.isHovering())) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0, 0.01, 0));
-            }
-            if (this.isStriking() && this.getControllingPassenger() != null && this.getDragonStage() > 1) {
-                this.setBreathingFire(true);
-                this.riderShootFire(this.getControllingPassenger());
-                this.fireStopTicks = 10;
-            }
-            if (this.isAggressive() && this.getControllingPassenger() != null && this.getControllingPassenger() instanceof Player) {
-                LivingEntity target = DragonUtils.riderLookingAtEntity(this, this.getControllingPassenger(), this.getDragonStage() + (this.getBoundingBox().maxX - this.getBoundingBox().minX));
-                if (this.getAnimation() != DragonBaseEntity.ANIMATION_BITE) {
-                    this.setAnimation(DragonBaseEntity.ANIMATION_BITE);
-                }
-                if (target != null && !DragonUtils.hasSameOwner(this, target)) {
-                    this.logic.attackTarget(target, ridingPlayer, (int) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue());
-                }
-            }
-            if (this.isFlying()) {
-                if (!this.isHovering() && this.getControllingPassenger() != null && !this.onGround() && Math.max(Math.abs(this.getDeltaMovement().x()), Math.abs(this.getDeltaMovement().z())) < 0.1F) {
-                    this.setHovering(true);
-                    this.setFlying(false);
-                }
-            } else {
-                if (this.isHovering() && this.getControllingPassenger() != null && !this.onGround() && Math.max(Math.abs(this.getDeltaMovement().x()), Math.abs(this.getDeltaMovement().z())) > 0.1F) {
-                    this.setFlying(true);
-                    this.usingGroundAttack = false;
-                    this.setHovering(false);
-                }
-            }
-            if (this.spacebarTicks > 0) {
-                this.spacebarTicks--;
-            }
-            if (this.spacebarTicks > 20 && this.getOwner() != null && this.getPassengers().contains(this.getOwner()) && !this.isFlying() && !this.isHovering()) {
-                this.setHovering(true);
-            }
-
-            if (this.isVehicle() && !this.isOverAir() && this.isFlying() && !this.isHovering() && this.flyTicks > 40) {
-                this.setFlying(false);
-            }
         }
     }
 
@@ -2550,7 +2503,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     }
 
     public void roar() {
-        if (this.isRiddenWalking() || GorgonEntity.isStoneMob(this) || this.isModelDead()) {
+        if (this.isRiddenWalking() || this.isModelDead()) {
             return;
         }
         if (this.random.nextBoolean()) {
@@ -2566,7 +2519,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
                     if (entity instanceof LivingEntity living && !isStrongerDragon) {
                         if (this.isOwnedBy(living) || this.isOwnersPet(living))
                             living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 50 * size));
-                        else if (living.getItemBySlot(EquipmentSlot.HEAD).getItem() != IafItems.EARPLUGS.get())
+                        else
                             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 50 * size));
                     }
                 }
@@ -2602,7 +2555,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     }
 
     public boolean shouldRenderEyes() {
-        return !this.isSleeping() && !this.isModelDead() && !this.isBlinking() && !GorgonEntity.isStoneMob(this);
+        return !this.isSleeping() && !this.isModelDead() && !this.isBlinking();
     }
 
     @Override

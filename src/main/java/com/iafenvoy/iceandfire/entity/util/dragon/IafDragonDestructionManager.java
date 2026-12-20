@@ -1,5 +1,6 @@
 package com.iafenvoy.iceandfire.entity.util.dragon;
 
+import com.iafenvoy.iceandfire.api.DragonBreathReceiver;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.BlockLaunchExplosion;
@@ -40,13 +41,13 @@ public class IafDragonDestructionManager {
         int statusDuration;
         float damageScale;
 
-        if (dragon.dragonType == IafDragonTypes.FIRE) {
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE) {
             statusDuration = 5 + dragon.getDragonStage() * 5;
             damageScale = IafCommonConfig.INSTANCE.dragon.attackDamageFire.getValue().floatValue();
-        } else if (dragon.dragonType == IafDragonTypes.ICE) {
+        } else if (dragon.dragonType.archetype() == IafDragonTypes.ICE) {
             statusDuration = 50 * dragon.getDragonStage();
             damageScale = IafCommonConfig.INSTANCE.dragon.attackDamageIce.getValue().floatValue();
-        } else if (dragon.dragonType == IafDragonTypes.LIGHTNING) {
+        } else if (dragon.dragonType.archetype() == IafDragonTypes.LIGHTNING) {
             statusDuration = 3;
             damageScale = IafCommonConfig.INSTANCE.dragon.attackDamageLightning.getValue().floatValue();
         } else return;
@@ -56,8 +57,14 @@ public class IafDragonDestructionManager {
 
         if (dragon.getDragonStage() <= 3) {
             BlockPos.betweenClosedStream(center.offset(-1, -1, -1), center.offset(1, 1, 1)).forEach(position -> {
-                if (level.getBlockEntity(position) instanceof DragonForgeInputBlockEntity forge) {
-                    forge.onHitWithFlame(dragon);
+                var target = level.getBlockEntity(position);
+                if (target instanceof DragonBreathReceiver receiver) {
+                    if (!level.isClientSide && receiver.wantsBreath(dragon)) receiver.onBreathContact(dragon);
+                    return;
+                }
+                if (target instanceof DragonForgeInputBlockEntity forge) {
+                    if (forge.getBlockState().getBlock() instanceof com.iafenvoy.iceandfire.util.DragonTypeProvider provider
+                            && provider.getDragonType() == dragon.dragonType) forge.onHitWithFlame(dragon);
                     return;
                 }
                 if (canBreakBlocks && DragonUtils.canGrief(dragon, level.getBlockState(position)) && dragon.getRandom().nextBoolean())
@@ -74,8 +81,14 @@ public class IafDragonDestructionManager {
             damageRadius = 2.5F + f * 1.2F;
 
             BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(position -> {
-                if (level.getBlockEntity(position) instanceof DragonForgeInputBlockEntity forge) {
-                    forge.onHitWithFlame(dragon);
+                var target = level.getBlockEntity(position);
+                if (target instanceof DragonBreathReceiver receiver) {
+                    if (!level.isClientSide && receiver.wantsBreath(dragon)) receiver.onBreathContact(dragon);
+                    return;
+                }
+                if (target instanceof DragonForgeInputBlockEntity forge) {
+                    if (forge.getBlockState().getBlock() instanceof com.iafenvoy.iceandfire.util.DragonTypeProvider provider
+                            && provider.getDragonType() == dragon.dragonType) forge.onHitWithFlame(dragon);
                     return;
                 }
                 if (canBreakBlocks && center.distSqr(position) <= ff)
@@ -148,11 +161,11 @@ public class IafDragonDestructionManager {
 
         final int statusDuration;
 
-        if (dragon.dragonType == IafDragonTypes.FIRE)
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE)
             statusDuration = 15;
-        else if (dragon.dragonType == IafDragonTypes.ICE)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.ICE)
             statusDuration = 400;
-        else if (dragon.dragonType == IafDragonTypes.LIGHTNING)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.LIGHTNING)
             statusDuration = 9;
         else return;
 
@@ -183,11 +196,11 @@ public class IafDragonDestructionManager {
     private static DamageSource getDamageSource(final DragonBaseEntity dragon) {
         Player player = dragon.getRidingPlayer();
 
-        if (dragon.dragonType == IafDragonTypes.FIRE)
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE)
             return player != null ? IafDamageTypes.causeIndirectDragonFireDamage(dragon, player) : IafDamageTypes.causeDragonFireDamage(dragon);
-        else if (dragon.dragonType == IafDragonTypes.ICE)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.ICE)
             return player != null ? IafDamageTypes.causeIndirectDragonIceDamage(dragon, player) : IafDamageTypes.causeDragonIceDamage(dragon);
-        else if (dragon.dragonType == IafDragonTypes.LIGHTNING)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.LIGHTNING)
             return player != null ? IafDamageTypes.causeIndirectDragonLightningDamage(dragon, player) : IafDamageTypes.causeDragonLightningDamage(dragon);
         else
             return dragon.level().damageSources().mobAttack(dragon);
@@ -200,11 +213,11 @@ public class IafDragonDestructionManager {
 
         BlockState transformed;
 
-        if (dragon.dragonType == IafDragonTypes.FIRE)
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE)
             transformed = transformBlockFire(state);
-        else if (dragon.dragonType == IafDragonTypes.ICE)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.ICE)
             transformed = transformBlockIce(state);
-        else if (dragon.dragonType == IafDragonTypes.LIGHTNING)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.LIGHTNING)
             transformed = transformBlockLightning(state);
         else return;
 
@@ -214,10 +227,10 @@ public class IafDragonDestructionManager {
         Block elementalBlock;
         boolean doPlaceBlock;
 
-        if (dragon.dragonType == IafDragonTypes.FIRE) {
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE) {
             elementalBlock = Blocks.FIRE;
             doPlaceBlock = dragon.getRandom().nextBoolean();
-        } else if (dragon.dragonType == IafDragonTypes.ICE) {
+        } else if (dragon.dragonType.archetype() == IafDragonTypes.ICE) {
             elementalBlock = IafBlocks.DRAGON_ICE_SPIKES.get();
             doPlaceBlock = dragon.getRandom().nextInt(9) == 0;
         } else return;
@@ -232,11 +245,11 @@ public class IafDragonDestructionManager {
     }
 
     private static void applyDragonEffect(final LivingEntity target, final DragonBaseEntity dragon, int statusDuration) {
-        if (dragon.dragonType == IafDragonTypes.FIRE)
+        if (dragon.dragonType.archetype() == IafDragonTypes.FIRE)
             target.igniteForSeconds(statusDuration);
-        else if (dragon.dragonType == IafDragonTypes.ICE)
+        else if (dragon.dragonType.archetype() == IafDragonTypes.ICE)
             target.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(IafMobEffects.FROZEN.get()), statusDuration));
-        else if (dragon.dragonType == IafDragonTypes.LIGHTNING) {
+        else if (dragon.dragonType.archetype() == IafDragonTypes.LIGHTNING) {
             double x = dragon.getX() - target.getX();
             double y = dragon.getZ() - target.getZ();
             target.knockback((double) statusDuration / 10, x, y);

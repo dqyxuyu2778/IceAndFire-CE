@@ -15,7 +15,7 @@ loaderVersion = "${loader_version_range}" #mandatory
 license = "${mod_license}"
 
 # A URL to refer people to when problems occur with this mod
-issueTrackerURL="https://github.com/IAFEnvoy/IceAndFire-CE/issues" #optional
+
 
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
@@ -39,7 +39,7 @@ displayName = "${mod_name}" #mandatory
 logoFile = "logo.png" #optional
 
 # A text field displayed in the mod UI
-credits = "Alexthe666" #optional
+credits = "AlexModGuy, Raptorfarian, IAFEnvoy and the CE contributors" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
 authors = "IAFEnvoy, xiaowu, uoay, aelux"
@@ -47,7 +47,7 @@ authors = "IAFEnvoy, xiaowu, uoay, aelux"
 # The description text for the mod (multi line!) (#mandatory)
 description = '''
 An unofficial fork of Ice And Fire.
-Dragons and other mythological creatures in minecraft.
+EOTP dragon-only variant. No automatic world generation.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -92,14 +92,14 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "uranus"
 type = "required"
-versionRange = "[2.3.2,)"
+versionRange = "[3.0-beta.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "jupiter"
 type = "required"
-versionRange = "[2.3,)"
+versionRange = "[2.3.7,)"
 ordering = "NONE"
 side = "BOTH"
 

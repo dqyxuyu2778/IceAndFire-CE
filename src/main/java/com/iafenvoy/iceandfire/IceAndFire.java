@@ -1,19 +1,10 @@
 package com.iafenvoy.iceandfire;
 
-import com.iafenvoy.iceandfire.compat.IceAndFireArsNouveauCompat;
-import com.iafenvoy.iceandfire.compat.curios.CuriosRegistry;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
-import com.iafenvoy.iceandfire.data.DragonColor;
-import com.iafenvoy.iceandfire.data.IafSkullType;
-import com.iafenvoy.iceandfire.data.SeaSerpentType;
-import com.iafenvoy.iceandfire.data.TrollType;
 import com.iafenvoy.iceandfire.registry.*;
-import com.iafenvoy.iceandfire.world.siren.SirenSpawnBiomeModifier;
-import com.iafenvoy.integration.IntegrationExecutor;
 import com.iafenvoy.jupiter.ConfigManager;
 import com.iafenvoy.jupiter.ServerConfigManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -21,7 +12,6 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforgespi.language.IModInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,14 +40,10 @@ public final class IceAndFire {
         IafBestiaryPages.init();
         IafDragonColors.init();
         IafDragonTypes.init();
-        IafHippogryphTypes.init();
-        IafSeaSerpentTypes.init();
-        IafTrollTypes.init();
 
-        DragonColor.initArmors();
-        SeaSerpentType.initArmors();
-        IafSkullType.initItems();
-        TrollType.initArmors();
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, CustomDragons::register);
+
+        bus.addListener(com.iafenvoy.iceandfire.api.GeneratedDragonPack::add);
 
         IafAttachments.REGISTRY.register(bus);
         IafAttributes.REGISTRY.register(bus);
@@ -73,32 +59,18 @@ public final class IceAndFire {
         IafRecipes.REGISTRY.register(bus);
         IafRecipeSerializers.REGISTRY.register(bus);
         IafParticles.REGISTRY.register(bus);
-        IafProcessors.REGISTRY.register(bus);
         IafFeatures.REGISTRY.register(bus);
         IafMenus.REGISTRY.register(bus);
         IafMobEffects.REGISTRY.register(bus);
-        IafPotions.REGISTRY.register(bus);
         IafStructurePieces.REGISTRY.register(bus);
         IafStructureTypes.REGISTRY.register(bus);
-        SirenSpawnBiomeModifier.REGISTRY.register(bus);
-        //Trade
-        IafTrades.POI_REGISTRY.register(bus);
-        IafTrades.PROFESSION_REGISTRY.register(bus);
     }
 
     @SubscribeEvent
     public static void init(FMLCommonSetupEvent event) {
-        IafTrades.init();
         IafRecipes.init();
         IafTiers.init();
 
-        IntegrationExecutor.runWhenLoad("ars_nouveau", () -> IceAndFireArsNouveauCompat::init);
-        IntegrationExecutor.runWhenLoad("curios", () -> CuriosRegistry::registerItems);
     }
 
-    @SubscribeEvent
-    public static void registerBrewing(RegisterBrewingRecipesEvent event) {
-        event.getBuilder().addMix(Potions.WATER, IafItems.SHINY_SCALES.get(), Potions.WATER_BREATHING);
-        event.getBuilder().addMix(Potions.AWKWARD, IafItems.GORGON_HEAD.get(), IafPotions.DEPETRIFICATION);
-    }
 }

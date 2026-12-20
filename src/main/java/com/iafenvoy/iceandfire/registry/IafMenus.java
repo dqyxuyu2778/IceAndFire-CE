@@ -23,8 +23,6 @@ public final class IafMenus {
     public static final DeferredRegister<MenuType<?>> REGISTRY = DeferredRegister.create(Registries.MENU, IceAndFire.MOD_ID);
 
     public static final DeferredHolder<MenuType<?>, MenuType<DragonMenu>> DRAGON_SCREEN = register("dragon", () -> IMenuTypeExtension.create(DragonMenu::new));
-    public static final DeferredHolder<MenuType<?>, MenuType<HippogryphMenu>> HIPPOGRYPH_SCREEN = register("hippogryph", () -> IMenuTypeExtension.create(HippogryphMenu::new));
-    public static final DeferredHolder<MenuType<?>, MenuType<HippocampusMenu>> HIPPOCAMPUS_SCREEN = register("hippocampus", () -> IMenuTypeExtension.create(HippocampusMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<DragonForgeMenu>> DRAGON_FORGE_SCREEN = register("dragon_forge", () -> IMenuTypeExtension.create(DragonForgeMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<PodiumMenu>> PODIUM_SCREEN = register("podium", () -> new MenuType<>(PodiumMenu::new, FeatureFlags.VANILLA_SET));
     public static final DeferredHolder<MenuType<?>, MenuType<LecternMenu>> IAF_LECTERN_SCREEN = register("iaf_lectern", () -> new MenuType<>(LecternMenu::new, FeatureFlags.VANILLA_SET));
@@ -39,8 +37,6 @@ public final class IafMenus {
         event.register(IafMenus.IAF_LECTERN_SCREEN.get(), LecternScreen::new);
         event.register(IafMenus.PODIUM_SCREEN.get(), PodiumScreen::new);
         event.register(IafMenus.DRAGON_SCREEN.get(), DragonScreen::new);
-        event.register(IafMenus.HIPPOGRYPH_SCREEN.get(), HippogryphScreen::new);
-        event.register(IafMenus.HIPPOCAMPUS_SCREEN.get(), HippocampusScreen::new);
         event.register(IafMenus.DRAGON_FORGE_SCREEN.get(), DragonForgeScreen::new);
         event.register(IafMenus.BESTIARY_SCREEN.get(), BestiaryScreen::new);
     }

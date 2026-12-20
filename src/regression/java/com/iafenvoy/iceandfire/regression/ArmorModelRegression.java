@@ -1,7 +1,6 @@
 package com.iafenvoy.iceandfire.regression;
 
 import com.iafenvoy.iceandfire.registry.IafItems;
-import com.iafenvoy.iceandfire.registry.IafRegistries;
 import com.iafenvoy.iceandfire.render.model.armor.DragonSteelFireArmorModel;
 import com.iafenvoy.iceandfire.render.model.armor.DragonSteelIceArmorModel;
 import com.iafenvoy.iceandfire.render.model.armor.DragonSteelLightningArmorModel;
@@ -34,12 +33,6 @@ public final class ArmorModelRegression {
                 IafItems.DRAGONSTEEL_LIGHTNING_LEGGINGS.get(), IafItems.DRAGONSTEEL_LIGHTNING_BOOTS.get()),
                 DragonSteelLightningArmorModel.createMesh(CubeDeformation.NONE, 0, false));
         int count = 12;
-        for (var serpent : IafRegistries.SEA_SERPENT_TYPE) {
-            Map<String, float[]> mesh = armor(serpent.chestplate.get(), EquipmentSlot.CHEST);
-            shoulder(mesh, "right_arm", "shoulderR", 0.5F);
-            shoulder(mesh, "left_arm", "shoulderL", 0.5F);
-            count++;
-        }
         return count;
     }
 

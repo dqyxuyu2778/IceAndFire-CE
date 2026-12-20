@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.148'
     id 'idea'
 }
 
@@ -38,6 +38,7 @@ repositories {
     maven { url = "https://maven.theillusivec4.top/" }
     maven { url = "https://cursemaven.com" }
     maven { url = 'https://jitpack.io' }
+    maven { url = 'https://maven.latvian.dev/releases' }
     maven { url = 'https://maven.nucleoid.xyz/' }
     maven { url = "https://maven.blamejared.com/" }
     maven { url = "https://modmaven.dev" }
@@ -46,7 +47,7 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    archivesName = "iceandfire-eotp"
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
@@ -63,11 +64,6 @@ sourceSets {
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -111,13 +107,6 @@ neoForge {
             loadedMods = [mods.iceandfireRegression]
         }
 
-        clientRidingRegression {
-            client()
-            sourceSet = sourceSets.regression
-            gameDirectory = layout.buildDirectory.dir('riding-regression-runtime')
-            systemProperty 'iceandfire.issue300Regression', 'true'
-            loadedMods = [mods.iceandfireRegression]
-        }
 
         server {
             server()
@@ -148,7 +137,7 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
-            if (name != 'gameTestServer' && name != 'clientArmorRegression' && name != 'clientRidingRegression' && name != 'clientCorpseRegression') loadedMods = [mods.iceandfire]
+            if (name != 'gameTestServer' && name != 'clientArmorRegression' && name != 'clientCorpseRegression') loadedMods = [mods.iceandfire]
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
@@ -174,31 +163,36 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Optional offline build inputs. The common mod never needs any pack-specific mod.
+def libs = providers.environmentVariable('ICEAND_FIRE_DEPS').orNull
+def pack = providers.environmentVariable('ICEAND_FIRE_MODS').orNull
 dependencies {
-    implementation(jarJar("com.github.IAFEnvoy.Integration:integration-neoforge:$integration_version"))
+    if (libs && pack) {
+        compileOnly fileTree(dir:libs, include:['ponder*.jar','uranus*.jar','jupiter*.jar'])
+        runtimeOnly fileTree(dir:libs, include:['uranus*.jar','jupiter*.jar'])
+        compileOnly fileTree(dir:pack, include:['*jei-1.21.1-neoforge-*.jar','*Jade-1.21.1-*.jar','*kubejs-neoforge-*.jar','*rhino-2101*.jar'])
+    } else {
 
-    implementation "curse.maven:uranus-1010827:8682870"
-    implementation "curse.maven:jupiter-1072905:7738312"
+        implementation "curse.maven:uranus-1010827:8682870"
+        implementation "curse.maven:jupiter-1072905:7738312"
 
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
-    localRuntime "dev.emi:emi-neoforge:$emi_version"
+        compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 
-    implementation "curse.maven:jade-324717:8591319"
+        implementation "curse.maven:jade-324717:8591319"
 
-    api "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+        compileOnly "net.createmod.ponder:Ponder-NeoForge-$minecraft_version:$ponder_version"
 
-    //ProjectE
-    compileOnly "curse.maven:projecte-226410:6611984"
-
-    compileOnly "net.createmod.ponder:Ponder-NeoForge-$minecraft_version:$ponder_version"
-
-    // Ars Nouveau
-    compileOnly "com.hollingsworth.ars_nouveau:ars_nouveau-$minecraft_version:$ars_version"
-    compileOnly "software.bernie.geckolib:geckolib-neoforge-$minecraft_version:$geckolib_version"
-    compileOnly "top.theillusivec4.curios:curios-neoforge:$curios_version"
+        compileOnly 'dev.latvian.mods:kubejs-neoforge:2101.7.2-build.377'
+    }
 }
 
+tasks.named('jar') {
+    from('LICENSES') { into 'META-INF/licenses' }
+    from('NOTICE.md') { into 'META-INF' }
+}
+tasks.register('compilePaths') {
+    doLast { layout.buildDirectory.file('compile-path.txt').get().asFile.text = sourceSets.main.compileClasspath.asPath }
+}
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -248,3 +242,19 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// The catalog can be checked without running a server or client.
+sourceSets {
+    catalogCheck {
+        java.srcDir 'src/check/java'
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+tasks.register('checkDragonCatalog', JavaExec) {
+    dependsOn 'catalogCheckClasses'
+    classpath = sourceSets.catalogCheck.runtimeClasspath
+    mainClass = 'com.iafenvoy.iceandfire.check.CatalogCheck'
+    args layout.buildDirectory.get().asFile.absolutePath
+}
+check.dependsOn 'checkDragonCatalog', 'compileRegressionJava'

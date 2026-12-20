@@ -169,76 +169,6 @@
         },
         {
           "type": "item",
-          "name": "iceandfire:copper_sword",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 5
-        },
-        {
-          "type": "item",
-          "name": "iceandfire:armor_copper_metal_helmet",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 5
-        },
-        {
-          "type": "item",
-          "name": "iceandfire:armor_copper_metal_chestplate",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 5
-        },
-        {
-          "type": "item",
-          "name": "iceandfire:armor_copper_metal_leggings",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 5
-        },
-        {
-          "type": "item",
-          "name": "iceandfire:armor_copper_metal_boots",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 5
-        },
-        {
-          "type": "item",
           "name": "iceandfire:crackled_gravel",
           "functions": [
             {
@@ -281,20 +211,6 @@
             }
           ],
           "weight": 16
-        },
-        {
-          "type": "item",
-          "name": "iceandfire:cannoli",
-          "functions": [
-            {
-              "function": "set_count",
-              "count": {
-                "type": "minecraft:constant",
-                "value": 1
-              }
-            }
-          ],
-          "weight": 1
         }
       ]
     }

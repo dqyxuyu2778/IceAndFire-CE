@@ -1,11 +1,7 @@
 package com.iafenvoy.iceandfire.item.block;
 
-import com.iafenvoy.iceandfire.entity.DreadMobEntity;
-import com.iafenvoy.iceandfire.entity.util.dragon.DragonUtils;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -31,8 +27,4 @@ public class GenericBlock extends Block {
         return new GenericBlock(props);
     }
 
-    @Deprecated
-    public boolean canEntitySpawn(BlockState state, Entity entity) {
-        return entity instanceof DreadMobEntity || !DragonUtils.isDreadBlock(state);
-    }
 }

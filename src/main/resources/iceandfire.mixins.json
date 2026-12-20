@@ -5,16 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "StructureManagerMixin",
-    "ChickenMixin",
     "LivingEntityAccessor",
     "LivingEntityMixin",
     "MobMixin",
     "WorldGenRegionMixin"
   ],
   "client": [
-    "LevelRendererMixin",
-    "PanoramaRendererMixin",
-    "TitleScreenMixin"
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

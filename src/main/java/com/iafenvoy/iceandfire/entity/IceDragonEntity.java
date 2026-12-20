@@ -1,5 +1,7 @@
 package com.iafenvoy.iceandfire.entity;
 
+import com.iafenvoy.iceandfire.registry.CustomDragons;
+import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.util.dragon.DragonUtils;
@@ -48,7 +50,11 @@ public class IceDragonEntity extends DragonBaseEntity {
     private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(IceDragonEntity.class, EntityDataSerializers.BOOLEAN);
 
     public IceDragonEntity(EntityType<? extends IceDragonEntity> t, Level worldIn) {
-        super(t, worldIn, IafDragonTypes.ICE, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
+        this(t, worldIn, IafDragonTypes.ICE);
+    }
+
+    public IceDragonEntity(EntityType<? extends IceDragonEntity> t, Level worldIn, DragonType species) {
+        super(t, worldIn, species, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
         ANIMATION_SPEAK = Animation.create(20);
         ANIMATION_BITE = Animation.create(35);
         ANIMATION_SHAKEPREY = Animation.create(65);
@@ -538,7 +544,7 @@ public class IceDragonEntity extends DragonBaseEntity {
 
     @Override
     public Item getSkull() {
-        return IafItems.DRAGON_SKULL_ICE.get();
+        return this.dragonType.getSkullItem();
     }
 
     @Override
@@ -548,16 +554,16 @@ public class IceDragonEntity extends DragonBaseEntity {
 
     @Override
     public Item getBloodItem() {
-        return IafItems.ICE_DRAGON_BLOOD.get();
+        return CustomDragons.drop(this.dragonType, "blood", IafItems.ICE_DRAGON_BLOOD);
     }
 
     @Override
     public Item getFleshItem() {
-        return IafItems.ICE_DRAGON_FLESH.get();
+        return CustomDragons.drop(this.dragonType, "flesh", IafItems.ICE_DRAGON_FLESH);
     }
 
     @Override
     public ItemLike getHeartItem() {
-        return IafItems.ICE_DRAGON_HEART.get();
+        return CustomDragons.drop(this.dragonType, "heart", IafItems.ICE_DRAGON_HEART);
     }
 }

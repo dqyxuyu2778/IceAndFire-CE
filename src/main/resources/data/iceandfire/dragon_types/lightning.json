@@ -1,0 +1,30 @@
+{
+  "id": "lightning",
+  "base": "lightning",
+  "name": "Lightning",
+  "zh_name": "雷",
+  "tint": "#B788FF",
+  "piscivore": false,
+  "variants": [
+    {
+      "id": "electric",
+      "skin": "electric",
+      "formatting": "dark_blue"
+    },
+    {
+      "id": "amethyst",
+      "skin": "amethyst",
+      "formatting": "light_purple"
+    },
+    {
+      "id": "copper",
+      "skin": "copper",
+      "formatting": "gold"
+    },
+    {
+      "id": "black",
+      "skin": "black",
+      "formatting": "dark_gray"
+    }
+  ]
+}

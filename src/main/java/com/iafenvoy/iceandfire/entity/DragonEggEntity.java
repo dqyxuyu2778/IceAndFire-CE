@@ -91,7 +91,7 @@ public class DragonEggEntity extends LivingEntity implements BlacklistedFromStat
     @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DRAGON_TYPE, IafDragonColors.RED.toString());
+        builder.define(DRAGON_TYPE, IafDragonColors.RED.getName());
         builder.define(DRAGON_AGE, 0);
         builder.define(OWNER_UNIQUE_ID, Optional.empty());
         builder.define(LOCATION_VALID, false);
@@ -145,7 +145,7 @@ public class DragonEggEntity extends LivingEntity implements BlacklistedFromStat
 
     public void updateEggCondition() {
         DragonType dragonType = this.getEggType().getType();
-        EggTicker ticker = TICKERS.get(dragonType);
+        EggTicker ticker = TICKERS.get(dragonType.archetype());
         boolean hatched = this.getDragonAge() > IafCommonConfig.INSTANCE.dragon.eggBornTime.getValue();
         if (ticker != null) this.setLocationValid(ticker.tick(this, this.level(), this.blockPosition(), hatched));
 
@@ -188,7 +188,7 @@ public class DragonEggEntity extends LivingEntity implements BlacklistedFromStat
 
     @Override
     public boolean hurt(DamageSource var1, float var2) {
-        if (var1.is(DamageTypeTags.IS_FIRE) && this.getEggType().getType() == IafDragonTypes.FIRE)
+        if (var1.is(DamageTypeTags.IS_FIRE) && this.getEggType().getType().archetype() == IafDragonTypes.FIRE)
             return false;
         if (!this.level().isClientSide && !var1.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !this.isRemoved()) {
             this.spawnAtLocation(this.getItem().getItem(), 1);

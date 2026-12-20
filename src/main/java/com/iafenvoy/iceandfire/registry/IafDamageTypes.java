@@ -16,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 
 public final class IafDamageTypes {
     public static final ResourceKey<DamageType> BONUS = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "bonus"));
-    public static final ResourceKey<DamageType> GORGON_DMG_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "gorgon"));
     public static final ResourceKey<DamageType> DRAGON_FIRE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "dragon_fire"));
     public static final ResourceKey<DamageType> DRAGON_ICE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "dragon_ice"));
     public static final ResourceKey<DamageType> DRAGON_LIGHTNING_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "dragon_lightning"));
@@ -30,9 +29,6 @@ public final class IafDamageTypes {
         return new DamageSource(get(attacker, BONUS), attacker);
     }
 
-    public static CustomEntityDamageSource causeGorgonDamage(Entity entity) {
-        return new CustomEntityDamageSource(get(entity, GORGON_DMG_TYPE), entity);
-    }
 
     public static CustomEntityDamageSource causeDragonFireDamage(Entity entity) {
         return new CustomEntityDamageSource(get(entity, DRAGON_FIRE_TYPE), entity);

@@ -2,7 +2,7 @@ package com.iafenvoy.iceandfire.render.entity;
 
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.entity.LightningDragonChargeEntity;
-import com.iafenvoy.iceandfire.render.model.DreadLichSkullModel;
+import com.iafenvoy.iceandfire.render.model.LightningChargeModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 public class LightningDragonChargeEntityRenderer extends EntityRenderer<LightningDragonChargeEntity> {
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "textures/entity/lightningdragon/charge.png");
     public static final ResourceLocation TEXTURE_CORE = ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, "textures/entity/lightningdragon/charge_core.png");
-    private static final DreadLichSkullModel MODEL_SPIRIT = new DreadLichSkullModel();
+    private static final LightningChargeModel MODEL_SPIRIT = new LightningChargeModel();
 
     public LightningDragonChargeEntityRenderer(EntityRendererProvider.Context context) {
         super(context);

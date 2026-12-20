@@ -1,5 +1,7 @@
 package com.iafenvoy.iceandfire.entity;
 
+import com.iafenvoy.iceandfire.registry.CustomDragons;
+import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.util.dragon.DragonUtils;
@@ -51,7 +53,11 @@ public class LightningDragonEntity extends DragonBaseEntity {
     private static final EntityDataAccessor<Float> LIGHTNING_TARGET_Z = SynchedEntityData.defineId(LightningDragonEntity.class, EntityDataSerializers.FLOAT);
 
     public LightningDragonEntity(EntityType<? extends LightningDragonEntity> t, Level worldIn) {
-        super(t, worldIn, IafDragonTypes.LIGHTNING, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
+        this(t, worldIn, IafDragonTypes.LIGHTNING);
+    }
+
+    public LightningDragonEntity(EntityType<? extends LightningDragonEntity> t, Level worldIn, DragonType species) {
+        super(t, worldIn, species, 1, 1 + IafCommonConfig.INSTANCE.dragon.attackDamage.getValue(), IafCommonConfig.INSTANCE.dragon.maxHealth.getValue() * 0.04, IafCommonConfig.INSTANCE.dragon.maxHealth.getValue(), 0.15F, 0.4F);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
         this.setPathfindingMalus(PathType.LAVA, 8.0F);
         ANIMATION_SPEAK = Animation.create(20);
@@ -247,17 +253,17 @@ public class LightningDragonEntity extends DragonBaseEntity {
 
     @Override
     public Item getBloodItem() {
-        return IafItems.LIGHTNING_DRAGON_BLOOD.get();
+        return CustomDragons.drop(this.dragonType, "blood", IafItems.LIGHTNING_DRAGON_BLOOD);
     }
 
     @Override
     public Item getFleshItem() {
-        return IafItems.LIGHTNING_DRAGON_FLESH.get();
+        return CustomDragons.drop(this.dragonType, "flesh", IafItems.LIGHTNING_DRAGON_FLESH);
     }
 
     @Override
     public ItemLike getHeartItem() {
-        return IafItems.LIGHTNING_DRAGON_HEART.get();
+        return CustomDragons.drop(this.dragonType, "heart", IafItems.LIGHTNING_DRAGON_HEART);
     }
 
     @Override
@@ -420,6 +426,6 @@ public class LightningDragonEntity extends DragonBaseEntity {
 
     @Override
     public Item getSkull() {
-        return IafItems.DRAGON_SKULL_LIGHTNING.get();
+        return this.dragonType.getSkullItem();
     }
 }

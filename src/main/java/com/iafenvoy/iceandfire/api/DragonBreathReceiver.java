@@ -10,6 +10,9 @@ import net.minecraft.world.phys.*;
 /**
  * Implement on a block entity to consume real dragon breath. Requesting a
  * target is not a hit. Only onBreathContact is allowed to advance work.
+ * Directed streams hit only the requested port once the stream has arrived.
+ * Combat splash can still hit multiple receivers. Deduplicate ray samples by
+ * server tick if the receiver grants a resource per tick.
  */
 public interface DragonBreathReceiver {
     boolean wantsBreath(DragonBaseEntity dragon);

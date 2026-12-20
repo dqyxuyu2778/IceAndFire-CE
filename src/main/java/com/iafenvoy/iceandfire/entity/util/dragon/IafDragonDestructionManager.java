@@ -38,6 +38,19 @@ public class IafDragonDestructionManager {
         if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ())).isCanceled())
             return;
 
+        // A deliberately focused stream is not an area attack. The vanilla breath
+        // code invokes this once for every intercepted ray segment and jitters its
+        // endpoint by +/-1.5 around the target centre. Wait for the stream to arrive
+        // before notifying exactly the requested receiver. Regular combat and
+        // ordinary dragonforges retain their original handling below.
+        BlockPos focus = dragon.burningTarget;
+        if (focus != null && level.isLoaded(focus) && level.getBlockEntity(focus) instanceof DragonBreathReceiver receiver) {
+            if (!level.isClientSide && dragon.burnProgress >= 40 && focus.distSqr(center) <= 3
+                    && receiver.wantsBreath(dragon) && DragonBreathReceiver.reachable(level, focus, dragon))
+                receiver.onBreathContact(dragon);
+            return;
+        }
+
         int statusDuration;
         float damageScale;
 

@@ -108,3 +108,67 @@ side = "BOTH"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+[[dependencies.${mod_id}]]
+modId = "ae2"
+type = "optional"
+versionRange = "[19.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "ldlib2"
+type = "optional"
+versionRange = "[2.2.44,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "astralsorcery"
+type = "optional"
+versionRange = "[2.0.3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "thaumaturge"
+type = "optional"
+versionRange = "[1.0.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "justenoughbreeding"
+type = "optional"
+versionRange = "[3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.21,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "ae2jeiintegration"
+type = "optional"
+versionRange = "[1.2.1,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "ae2cs"
+type = "optional"
+versionRange = "[1.2.1,)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "eotp_dragonlink"
+type = "incompatible"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+reason = "Dragon integrations are included in this Ice and Fire fork. Remove the separate DragonLink jar."

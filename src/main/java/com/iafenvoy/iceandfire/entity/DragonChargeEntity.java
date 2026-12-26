@@ -4,6 +4,10 @@ import com.iafenvoy.iceandfire.entity.util.dragon.DragonUtils;
 import com.iafenvoy.iceandfire.entity.util.dragon.IDragonProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +22,43 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class DragonChargeEntity extends Fireball implements IDragonProjectile {
+    private static final EntityDataAccessor<Integer> SHOT_STAGE = SynchedEntityData.defineId(
+            DragonChargeEntity.class, EntityDataSerializers.INT);
+    public final int launchStage(){return entityData.get(SHOT_STAGE);}
+    public final boolean hasSpectra(){
+        int kind=DragonSpectra.kind(getBreathStyleId());
+        return kind!=0 && (kind!=DragonSpectra.ABYSS || launchStage()==5);
+    }
+    // Clients may start tracking the projectile without ever seeing its shooter.
+    private static final EntityDataAccessor<String> BREATH_STYLE = SynchedEntityData.defineId(
+            DragonChargeEntity.class, EntityDataSerializers.STRING);
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BREATH_STYLE, "");
+        builder.define(SHOT_STAGE, 0);
+    }
+
+    public final String getBreathStyleId() {
+        return this.entityData.get(BREATH_STYLE);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (launchStage()!=0) tag.putInt("SpectraStage",launchStage());
+        if (!this.getBreathStyleId().isEmpty()) tag.putString("BreathStyle", this.getBreathStyleId());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(SHOT_STAGE,Math.clamp(tag.getInt("SpectraStage"),0,5));
+        String id = tag.getString("BreathStyle");
+        this.entityData.set(BREATH_STYLE, id.length() <= 48 ? id : "");
+    }
+
     public DragonChargeEntity(EntityType<? extends Fireball> type, Level worldIn) {
         super(type, worldIn);
     }
@@ -28,6 +69,8 @@ public abstract class DragonChargeEntity extends Fireball implements IDragonProj
 
     public DragonChargeEntity(EntityType<? extends Fireball> type, Level worldIn, DragonBaseEntity shooter, double accelX, double accelY, double accelZ) {
         super(type, shooter, new Vec3(accelX, accelY, accelZ), worldIn);
+        if (shooter.spectra!=null) this.entityData.set(SHOT_STAGE,shooter.getDragonStage());
+        if (!shooter.breathStyleId.isEmpty()) this.entityData.set(BREATH_STYLE, shooter.breathStyleId);
     }
 
     @SuppressWarnings("deprecation")
@@ -57,7 +100,7 @@ public abstract class DragonChargeEntity extends Fireball implements IDragonProj
                 f = 0.8F;
             }
             this.setDeltaMovement(vector3d.add(vector3d.normalize().scale(this.accelerationPower)).scale(f));
-            this.level().addParticle(this.getTrailParticle(), this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.0D, 0.0D);
+            if (!hasSpectra()) this.level().addParticle(this.getTrailParticle(), this.getX(), this.getY() + 0.5D, this.getZ(), 0.0D, 0.0D, 0.0D);
             this.setPos(d0, d1, d2);
         } else
             this.remove(RemovalReason.DISCARDED);
@@ -103,8 +146,11 @@ public abstract class DragonChargeEntity extends Fireball implements IDragonProj
                 }
             }
             if (movingObject.getType() != HitResult.Type.MISS) {
-                if (shootingEntity instanceof DragonBaseEntity dragon && (DragonUtils.canGrief(dragon) || DragonUtils.canSoftGrief(dragon)))
-                    this.destroyArea(this.level(), BlockPos.containing(this.getX(), this.getY(), this.getZ()), dragon);
+                if (shootingEntity instanceof DragonBaseEntity dragon) {
+                    boolean special=dragon.spectra!=null && dragon.spectra.detonate(dragon,movingObject);
+                    if (!special && (DragonUtils.canGrief(dragon) || DragonUtils.canSoftGrief(dragon)))
+                        this.destroyArea(this.level(), BlockPos.containing(this.getX(), this.getY(), this.getZ()), dragon);
+                }
                 this.remove(RemovalReason.DISCARDED);
             }
         }

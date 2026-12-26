@@ -12,7 +12,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class DragonFlameParticleType extends DragonParticleType<DragonFlameParticleType> {
     private static final MapCodec<DragonFlameParticleType> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            Codec.FLOAT.fieldOf("scale").forGetter(DragonFlameParticleType::getScale)
+            Codec.FLOAT.fieldOf("scale").forGetter(DragonFlameParticleType::getScale),
+            Codec.string(0, 48).optionalFieldOf("species", "").forGetter(DragonFlameParticleType::getSpecies)
     ).apply(i, DragonFlameParticleType::new));
 
     public DragonFlameParticleType() {
@@ -20,7 +21,11 @@ public class DragonFlameParticleType extends DragonParticleType<DragonFlameParti
     }
 
     public DragonFlameParticleType(float scale) {
-        super(scale);
+        this(scale, "");
+    }
+
+    public DragonFlameParticleType(float scale, String species) {
+        super(scale, species);
     }
 
     @Override
@@ -35,6 +40,9 @@ public class DragonFlameParticleType extends DragonParticleType<DragonFlameParti
 
     @Override
     public @NotNull StreamCodec<? super RegistryFriendlyByteBuf, DragonFlameParticleType> streamCodec() {
-        return StreamCodec.composite(ByteBufCodecs.FLOAT, DragonFlameParticleType::getScale, DragonFlameParticleType::new);
+        return StreamCodec.composite(
+                ByteBufCodecs.FLOAT, DragonFlameParticleType::getScale,
+                ByteBufCodecs.stringUtf8(48), DragonFlameParticleType::getSpecies,
+                DragonFlameParticleType::new);
     }
 }

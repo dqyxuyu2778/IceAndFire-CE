@@ -1,6 +1,7 @@
 package com.iafenvoy.iceandfire;
 
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
+import com.iafenvoy.iceandfire.compat.dragonlink.DragonLink;
 import com.iafenvoy.iceandfire.registry.*;
 import com.iafenvoy.jupiter.ConfigManager;
 import com.iafenvoy.jupiter.ServerConfigManager;
@@ -64,6 +65,7 @@ public final class IceAndFire {
         IafMobEffects.REGISTRY.register(bus);
         IafStructurePieces.REGISTRY.register(bus);
         IafStructureTypes.REGISTRY.register(bus);
+        DragonLink.install(bus);
     }
 
     @SubscribeEvent

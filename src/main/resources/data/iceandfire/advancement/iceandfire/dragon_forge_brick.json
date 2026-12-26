@@ -17,11 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "iceandfire:dragonforge_fire_brick",
-              "iceandfire:dragonforge_ice_brick",
-              "iceandfire:dragonforge_lightning_brick"
-            ]
+            "items": "#iceandfire:dragon_forge_bricks"
           }
         ]
       }

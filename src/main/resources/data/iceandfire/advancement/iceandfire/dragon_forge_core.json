@@ -17,11 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "iceandfire:dragonforge_fire_core_disabled",
-              "iceandfire:dragonforge_ice_core_disabled",
-              "iceandfire:dragonforge_lightning_core_disabled"
-            ]
+            "items": "#iceandfire:dragon_forge_cores"
           }
         ]
       }

@@ -325,13 +325,15 @@ public class LightningDragonEntity extends DragonBaseEntity {
         double d3 = burnY - headPos.y;
         double d4 = burnZ - headPos.z;
         double distance = Math.max(2.5F * Math.sqrt(this.distanceToSqr(burnX, burnY, burnZ)), 0);
+        boolean toReceiver = aimedAtReceiver(burnX, burnY, burnZ);
+        if (toReceiver && !com.iafenvoy.iceandfire.api.DragonBreathReceiver.reachable(level(),burningTarget,this)) return;
         double conqueredDistance = this.burnProgress / 40D * distance;
         int increment = (int) Math.ceil(conqueredDistance / 100);
         for (int i = 0; i < conqueredDistance; i += increment) {
             double progressX = headPos.x + d2 * (i / (float) distance);
             double progressY = headPos.y + d3 * (i / (float) distance);
             double progressZ = headPos.z + d4 * (i / (float) distance);
-            if (this.canPositionBeSeen(progressX, progressY, progressZ)) {
+            if (toReceiver || this.canPositionBeSeen(progressX, progressY, progressZ)) {
                 this.setHasLightningTarget(true);
                 this.setLightningTargetVec((float) burnX, (float) burnY, (float) burnZ);
             } else if (!this.level().isClientSide) {
@@ -345,6 +347,11 @@ public class LightningDragonEntity extends DragonBaseEntity {
                 this.setHasLightningTarget(true);
                 this.setLightningTargetVec((float) result.getLocation().x, (float) result.getLocation().y, (float) result.getLocation().z);
             }
+        }
+        if (toReceiver) {
+            if (!level().isClientSide && burnProgress >= 40)
+                IafDragonDestructionManager.destroyAreaBreath(level(), burningTarget, this);
+            return;
         }
         if (this.burnProgress >= 40D && this.canPositionBeSeen(burnX, burnY, burnZ)) {
             double spawnX = burnX + (this.random.nextFloat() * 3.0) - 1.5;
@@ -395,7 +402,7 @@ public class LightningDragonEntity extends DragonBaseEntity {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() == IafItems.LIGHTNING_STEW.get();
+        return !stack.isEmpty() && stack.getItem() == CustomDragons.breedingFood(this.getType(), IafItems.LIGHTNING_STEW);
     }
 
     @Override

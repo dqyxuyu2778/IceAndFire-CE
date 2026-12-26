@@ -17,11 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "iceandfire:dragonbone_sword_fire",
-              "iceandfire:dragonbone_sword_ice",
-              "iceandfire:dragonbone_sword_lightning"
-            ]
+            "items": "#iceandfire:blooded_dragonbone_swords"
           }
         ]
       }

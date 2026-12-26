@@ -1,0 +1,8 @@
+{
+  "parent": "iceandfire:block/me_forge_interface_formed",
+  "textures": {
+    "brick": "iceandfire:block/dragonforge_fire_brick",
+    "socket": "iceandfire:block/dragonforge_fire_input",
+    "particle": "iceandfire:block/dragonforge_fire_brick"
+  }
+}

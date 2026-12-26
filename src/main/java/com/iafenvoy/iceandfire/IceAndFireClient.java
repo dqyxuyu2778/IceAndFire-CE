@@ -17,6 +17,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.IEventBus;
+import com.iafenvoy.iceandfire.compat.dragonlink.DragonLinkClient;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -26,7 +28,9 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 @Mod(value = IceAndFire.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(Dist.CLIENT)
 public class IceAndFireClient {
-    public IceAndFireClient() {
+    public IceAndFireClient(IEventBus bus) {
+        DragonLinkClient.install(bus);
+        com.iafenvoy.iceandfire.client.spectra.DragonEffects.install();
         ConfigManager.getInstance().registerConfigHandler(IafClientConfig.INSTANCE);
 
         if (net.neoforged.fml.ModList.get().isLoaded("ponder")) IceAndFirePonderPlugin.init();

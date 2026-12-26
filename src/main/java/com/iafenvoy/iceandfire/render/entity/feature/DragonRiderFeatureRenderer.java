@@ -39,6 +39,8 @@ public class DragonRiderFeatureRenderer<T extends DragonBaseEntity> extends Rend
         if (!dragon.getPassengers().isEmpty()) {
             float dragonScale = dragon.getRenderSize() / 3;
             for (Entity passenger : dragon.getPassengers()) {
+                if (com.iafenvoy.iceandfire.entity.util.dragon.AbyssMotion.isRider(dragon, passenger))
+                    continue; // rendered in world space by PlayerRenderer at the physical seat
                 boolean prey = dragon.getControllingPassenger() == null || dragon.getControllingPassenger().getId() != passenger.getId();
                 float riderRot = passenger.yRotO + (passenger.getYRot() - passenger.yRotO) * partialTicks;
                 int animationTicks = 0;

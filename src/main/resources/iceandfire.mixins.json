@@ -11,7 +11,8 @@
     "WorldGenRegionMixin"
   ],
   "client": [
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "DragonLumenTransferMixin"
   ],
   "injectors": {
     "defaultRequire": 1

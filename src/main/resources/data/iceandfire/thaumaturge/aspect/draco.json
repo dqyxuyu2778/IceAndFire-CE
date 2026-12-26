@@ -1,0 +1,9 @@
+{
+  "color": 10626847,
+  "components": [
+    "iceandfire:mythus",
+    "thaumaturge:desiderium"
+  ],
+  "tag": "draco",
+  "texture": "iceandfire:textures/aspects/draco.png"
+}

@@ -19,6 +19,37 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class CustomDragonTest {
     @GameTest(template = "regression_empty")
+    public static void breedingStews(GameTestHelper helper) {
+        for (var def : DragonCatalog.all()) {
+            var type = IafRegistries.DRAGON_TYPE.getOptional(IceAndFire.id(def.id())).orElseThrow();
+            var dragon = type.createEntity(helper.getLevel());
+            var parentStew = switch (def.base()) {
+                case "ice" -> IafItems.FROST_STEW.get();
+                case "lightning" -> IafItems.LIGHTNING_STEW.get();
+                default -> IafItems.FIRE_STEW.get();
+            };
+            helper.assertTrue(dragon.isFood(new ItemStack(parentStew)) == !def.breedingLily(), "Base food " + def.id());
+            for (var candidate : DragonCatalog.all()) if (candidate.breedingLily()) {
+                var stew = new ItemStack(BuiltInRegistries.ITEM.get(IceAndFire.id(candidate.stewId())));
+                helper.assertTrue(!stew.isEmpty() && dragon.isFood(stew) == candidate.id().equals(def.id()), "Dedicated food " + def.id());
+            }
+            if (!def.breedingLily()) continue;
+            var partner = type.createEntity(helper.getLevel());
+            dragon.setGender(true);
+            partner.setGender(false);
+            dragon.setAgeInDays(100);
+            partner.setAgeInDays(100);
+            helper.assertTrue(dragon.isMature() && dragon.canMate(partner), "Compatible pair " + def.id());
+            var baseType = IafRegistries.DRAGON_TYPE.getOptional(IceAndFire.id(def.base())).orElseThrow();
+            var other = baseType.createEntity(helper.getLevel());
+            other.setGender(false);
+            helper.assertTrue(!dragon.canMate(other), "No cross-species mating " + def.id());
+            helper.assertTrue(dragon.createEgg().getEggType().getType() == type, "Egg species " + def.id());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "regression_empty")
     public static void speciesAndForge(GameTestHelper helper) {
         var pos = new BlockPos(2,2,2);
         var level = helper.getLevel();

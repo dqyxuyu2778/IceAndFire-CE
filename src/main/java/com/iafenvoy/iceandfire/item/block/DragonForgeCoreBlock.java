@@ -1,12 +1,15 @@
 package com.iafenvoy.iceandfire.item.block;
 
+import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.item.block.entity.DragonForgeBlockEntity;
 import com.iafenvoy.iceandfire.item.block.util.DragonProof;
 import com.iafenvoy.iceandfire.registry.IafBlockEntities;
+import com.iafenvoy.iceandfire.registry.IafRegistries;
 import com.iafenvoy.iceandfire.util.DragonTypeProvider;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
@@ -28,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 //FIXME::Introduce a base block class for all dragon forge blocks
 public class DragonForgeCoreBlock extends BaseEntityBlock implements DragonProof, DragonTypeProvider {
@@ -44,6 +48,13 @@ public class DragonForgeCoreBlock extends BaseEntityBlock implements DragonProof
 
     public static String name(DragonType dragonType, boolean activated) {
         return String.format(Locale.ROOT, "dragonforge_%s_core%s", dragonType.name(), activated ? "" : "_disabled");
+    }
+
+    public static Optional<Block> findCore(String species, boolean activated) {
+        ResourceLocation id = ResourceLocation.tryBuild(IceAndFire.MOD_ID, species);
+        if (id == null) return Optional.empty();
+        return IafRegistries.DRAGON_TYPE.getOptional(id)
+                .map((activated ? ACTIVATED_MAP : DISABLED_MAP)::get);
     }
 
     public static void setState(DragonType dragonType, Level worldIn, BlockPos pos) {

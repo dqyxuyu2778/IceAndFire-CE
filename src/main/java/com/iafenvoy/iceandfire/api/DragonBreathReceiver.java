@@ -22,7 +22,13 @@ public interface DragonBreathReceiver {
         if (dragon.level() != level || !dragon.isAlive() || dragon.isModelDead() || dragon.isBaby()
                 || dragon.isSleeping() || !(dragon.isTame() || dragon.isChained())) return false;
         Vec3 end = Vec3.atCenterOf(pos);
-        if (dragon.distanceToSqr(end) > 50 * 50) return false;
+        if (dragon.distanceToSqr(end) > 50 * 50 || dragon.getControllingPassenger() != null) return false;
+        return exposed(level, pos, dragon);
+    }
+
+    /** Manual streams need a clear path too, but the rider or owner need not dismount. */
+    static boolean exposed(Level level, BlockPos pos, DragonBaseEntity dragon) {
+        Vec3 end = Vec3.atCenterOf(pos);
         var hit = level.clip(new ClipContext(dragon.getHeadPosition(), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dragon));
         return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(pos);
     }

@@ -322,6 +322,12 @@ public class LightningBoltData {
             this.segmentSpreader = SegmentSpreader.memory(closeness);
         }
 
+        public static BoltRenderInfo electricity(int rgb) {
+            var info = electricity();
+            info.color.set((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F, info.color.w());
+            return info;
+        }
+
         public static BoltRenderInfo electricity() {
             return new BoltRenderInfo(0.5F, 0.25F, 0.25F, 0.15F, new Vector4f(0.70F, 0.45F, 0.89F, 0.8F), 0.8F);
         }

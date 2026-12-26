@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "skin=unformed,facing=north": {
+      "model": "iceandfire:block/me_forge_interface",
+      "y": 0
+    },
+    "skin=unformed,facing=east": {
+      "model": "iceandfire:block/me_forge_interface",
+      "y": 90
+    },
+    "skin=unformed,facing=south": {
+      "model": "iceandfire:block/me_forge_interface",
+      "y": 180
+    },
+    "skin=unformed,facing=west": {
+      "model": "iceandfire:block/me_forge_interface",
+      "y": 270
+    },
+    "skin=fire": {
+      "model": "iceandfire:block/me_forge_interface_fire"
+    },
+    "skin=ice": {
+      "model": "iceandfire:block/me_forge_interface_ice"
+    },
+    "skin=lightning": {
+      "model": "iceandfire:block/me_forge_interface_lightning"
+    }
+  }
+}

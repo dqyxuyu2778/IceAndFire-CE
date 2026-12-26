@@ -20,10 +20,13 @@ public class DragonFlameParticle extends TextureSheetParticle {
         this.hasPhysics = false;
         this.setParticleSpeed(RandomHelper.randomize(velocityX, 0.5), RandomHelper.randomize(velocityY, 0.5), RandomHelper.randomize(velocityZ, 0.5));
         this.pickSprite(spriteProvider);
+        if (!parameters.getSpecies().isEmpty())
+            this.setSprite(DragonBreathVisuals.apply(this, this.sprite, parameters.getSpecies(), world,
+                    x, y, z, velocityX, velocityY, velocityZ));
     }
 
     public static ParticleProvider<DragonFlameParticleType> factory(SpriteSet spriteProvider) {
-        return (parameters, world, x, y, z, velocityX, velocityY, velocityZ) -> new DragonFlameParticle(parameters, world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider);
+        return (parameters, world, x, y, z, velocityX, velocityY, velocityZ) -> AbyssBreathParticle.create(parameters, world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider);
     }
 
     @Override

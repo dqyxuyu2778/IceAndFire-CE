@@ -1,0 +1,688 @@
+{
+  "values": {
+    "iceandfire:dragonbone": [
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      }
+    ],
+    "iceandfire:dragonbone_sword": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_pickaxe": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_axe": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_shovel": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_hoe": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_arrow": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_bow": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:volatus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragon_meal": [
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 5
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragon_stick": [
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 20
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 35
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 10
+      }
+    ],
+    "iceandfire:dragon_horn": [
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 25
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 50
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 10
+      }
+    ],
+    "iceandfire:dragon_flute": [
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 25
+      },
+      {
+        "aspect": "iceandfire:mythus",
+        "amount": 15
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 25
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 15
+      }
+    ],
+    "iceandfire:nest": [
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 2
+      },
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 2
+      }
+    ],
+    "iceandfire:dragonarmor_iron_head": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonarmor_iron_neck": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 10
+      }
+    ],
+    "iceandfire:dragonarmor_iron_body": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      }
+    ],
+    "iceandfire:dragonarmor_iron_tail": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonarmor_gold_head": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonarmor_gold_neck": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 10
+      }
+    ],
+    "iceandfire:dragonarmor_gold_body": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      }
+    ],
+    "iceandfire:dragonarmor_gold_tail": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonarmor_diamond_head": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonarmor_diamond_neck": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 10
+      }
+    ],
+    "iceandfire:dragonarmor_diamond_body": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 30
+      }
+    ],
+    "iceandfire:dragonarmor_diamond_tail": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 40
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 20
+      }
+    ],
+    "iceandfire:dragonbone_sword_fire": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 25
+      }
+    ],
+    "iceandfire:fire_stew": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 8
+      }
+    ],
+    "iceandfire:fire_lily": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_sword_ice": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 25
+      }
+    ],
+    "iceandfire:frost_stew": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 8
+      }
+    ],
+    "iceandfire:frost_lily": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 5
+      }
+    ],
+    "iceandfire:dragonbone_sword_lightning": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 15
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 20
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 25
+      }
+    ],
+    "iceandfire:lightning_stew": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 8
+      }
+    ],
+    "iceandfire:lightning_lily": [
+      {
+        "aspect": "iceandfire:draco",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      }
+    ]
+  }
+}

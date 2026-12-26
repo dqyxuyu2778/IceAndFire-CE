@@ -10,7 +10,23 @@ import java.util.regex.Pattern;
  * species share a model and an incubation rule.
  */
 public record DragonDefinition(String id, String base, String name, String zhName, int tint,
-                               boolean piscivore, List<Variant> variants) {
+                               boolean piscivore, List<Variant> variants, DragonBreathStyle breath,
+                               boolean breedingLily) {
+    public DragonDefinition(String id, String base, String name, String zhName, int tint,
+                            boolean piscivore, List<Variant> variants, DragonBreathStyle breath) {
+        this(id, base, name, zhName, tint, piscivore, variants, breath, false);
+    }
+
+    /** Retained for integrations compiled against the original catalog. */
+    public DragonDefinition(String id, String base, String name, String zhName, int tint,
+                            boolean piscivore, List<Variant> variants) {
+        this(id, base, name, zhName, tint, piscivore, variants, DragonBreathStyle.DEFAULT);
+    }
+
+    DragonDefinition withBreath(DragonBreathStyle style) {
+        return new DragonDefinition(id, base, name, zhName, tint, piscivore, variants, style, breedingLily);
+    }
+
     private static final Pattern PATH = Pattern.compile("[a-z][a-z0-9_]{0,47}");
     private static final List<String> FORMATS = List.of("black","dark_blue","dark_green","dark_aqua",
             "dark_red","dark_purple","gold","gray","dark_gray","blue","green","aqua","red","light_purple","yellow","white");
@@ -25,9 +41,12 @@ public record DragonDefinition(String id, String base, String name, String zhNam
 
     public DragonDefinition {
         checkPath(id);
+        if (breedingLily && (BASES.contains(id) || "frost".equals(id)))
+            throw new IllegalArgumentException("Reserved lily and stew ID: " + id);
         if (!BASES.contains(base)) throw new IllegalArgumentException("Expected fire, ice or lightning as base of " + id);
         if (name == null || name.isBlank() || zhName == null || zhName.isBlank()) throw new IllegalArgumentException("Missing species name: " + id);
         if ((tint & ~0xFFFFFF) != 0) throw new IllegalArgumentException("RGB tint out of range for " + id);
+        Objects.requireNonNull(breath, "Missing breath style");
         variants = List.copyOf(variants);
         if (variants.isEmpty() || variants.size() > 64) throw new IllegalArgumentException("Expected 1–64 variants for " + id);
         if (variants.stream().map(Variant::id).distinct().count() != variants.size()) throw new IllegalArgumentException("Repeated variant in " + id);
@@ -39,11 +58,13 @@ public record DragonDefinition(String id, String base, String name, String zhNam
 
     public String dragonId() { return id + "_dragon"; }
     public String steelId() { return "dragonsteel_" + id + "_ingot"; }
+    public String lilyId() { return id + "_lily"; }
+    public String stewId() { return id + "_stew"; }
     public String bloodId() { return dragonId() + "_blood"; }
     public boolean builtIn() { return BASES.contains(id); }
 
     public static DragonDefinition parse(String id, JsonObject json) {
-        Set<String> fields = Set.of("id", "base", "name", "zh_name", "tint", "piscivore", "variants");
+        Set<String> fields = Set.of("id", "base", "name", "zh_name", "tint", "piscivore", "variants", "breath", "breeding_lily");
         for (String key : json.keySet()) if (!fields.contains(key)) throw new IllegalArgumentException("Unknown field " + key + " in " + id);
         if (json.has("id") && !json.get("id").getAsString().equals(id)) throw new IllegalArgumentException("File name must match " + id);
         Builder builder = new Builder(id).base(json.get("base").getAsString());
@@ -54,6 +75,12 @@ public record DragonDefinition(String id, String base, String name, String zhNam
             if (!json.getAsJsonPrimitive("piscivore").isBoolean()) throw new IllegalArgumentException("piscivore must be boolean");
             builder.piscivore(json.get("piscivore").getAsBoolean());
         }
+        if (json.has("breeding_lily")) {
+            JsonElement value = json.get("breeding_lily");
+            if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean())
+                throw new IllegalArgumentException("breeding_lily must be boolean");
+            builder.breedingLily(value.getAsBoolean());
+        }
         if (json.has("variants")) {
             if (json.getAsJsonArray("variants").isEmpty()) throw new IllegalArgumentException("Empty variants: " + id);
             for (JsonElement value : json.getAsJsonArray("variants")) {
@@ -62,7 +89,10 @@ public record DragonDefinition(String id, String base, String name, String zhNam
                 builder.variant(v.get("id").getAsString(), v.get("skin").getAsString(), v.has("formatting") ? v.get("formatting").getAsString() : "white");
             }
         }
-        return builder.build();
+        DragonDefinition def = builder.build();
+        if (!json.has("breath")) return def;
+        if (!json.get("breath").isJsonObject()) throw new IllegalArgumentException("Expected breath object for " + id);
+        return def.withBreath(DragonBreathStyle.parse(json.getAsJsonObject("breath")));
     }
 
     /** Also used from KubeJS startup scripts. */
@@ -71,6 +101,8 @@ public record DragonDefinition(String id, String base, String name, String zhNam
         private String base, name, zhName;
         private int tint = 0xFFFFFF;
         private Boolean piscivore;
+        private boolean breedingLily;
+        private final DragonBreathStyle.Builder breath = new DragonBreathStyle.Builder();
         private final List<Variant> variants = new ArrayList<>();
 
         public Builder(String id) {
@@ -86,6 +118,9 @@ public record DragonDefinition(String id, String base, String name, String zhNam
             tint = Integer.parseInt(value.replace("#", ""), 16);
             return this;
         }
+        public Builder breathColor(String value) { breath.color(value); return this; }
+        public Builder breathParticle(String id) { breath.particle(id); return this; }
+        public Builder breedingLily(boolean value) { breedingLily = value; return this; }
         public Builder piscivore(boolean value) { piscivore = value; return this; }
         public Builder variant(String id, String skin, String formatting) {
             variants.add(new Variant(id, skin, formatting.toLowerCase(Locale.ROOT)));
@@ -96,7 +131,7 @@ public record DragonDefinition(String id, String base, String name, String zhNam
             String defaultSkin = switch (base) { case "ice" -> "blue"; case "lightning" -> "electric"; default -> "red"; };
             return new DragonDefinition(id, base, name, zhName == null ? name : zhName, tint,
                     piscivore == null ? base.equals("ice") : piscivore,
-                    variants.isEmpty() ? List.of(new Variant(id, defaultSkin, "white")) : variants);
+                    variants.isEmpty() ? List.of(new Variant(id, defaultSkin, "white")) : variants, breath.build(), breedingLily);
         }
     }
 }

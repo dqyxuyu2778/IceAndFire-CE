@@ -1,7 +1,9 @@
 package com.iafenvoy.iceandfire.screen.menu;
 
 import com.iafenvoy.iceandfire.data.DragonType;
+import com.iafenvoy.iceandfire.recipe.DragonForgeRecipe;
 import com.iafenvoy.iceandfire.registry.IafMenus;
+import com.iafenvoy.iceandfire.registry.IafRecipes;
 import com.iafenvoy.iceandfire.registry.IafRegistries;
 import com.iafenvoy.iceandfire.registry.IafResourceKeys;
 import net.minecraft.network.FriendlyByteBuf;
@@ -60,13 +62,11 @@ public class DragonForgeMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(slotStack, 3, 39, true))
                     return ItemStack.EMPTY;
                 slot.onQuickCraft(slotStack, stack);
-            } else if (index != 1 && index != 0) {
-                if (!this.moveItemStackTo(slotStack, 0, 1, false))
-                    return ItemStack.EMPTY;
-                else if (index < 30) {
-                    if (!this.moveItemStackTo(slotStack, 30, 39, false))
-                        return ItemStack.EMPTY;
-                } else if (index < 39 && !this.moveItemStackTo(slotStack, 3, 30, false))
+            } else if (index >= 3) {
+                int target = DragonForgeRecipe.quickMoveSlot(this.world.getRecipeManager()
+                                .getAllRecipesFor(IafRecipes.DRAGON_FORGE_TYPE.get()), this.dragonType.name(),
+                        slotStack, this.tileFurnace.getItem(0), this.tileFurnace.getItem(1));
+                if (target < 0 || !this.moveItemStackTo(slotStack, target, target + 1, false))
                     return ItemStack.EMPTY;
             } else if (!this.moveItemStackTo(slotStack, 3, 39, false))
                 return ItemStack.EMPTY;

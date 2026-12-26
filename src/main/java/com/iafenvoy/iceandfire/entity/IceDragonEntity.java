@@ -443,7 +443,7 @@ public class IceDragonEntity extends DragonBaseEntity {
 
     @Override
     public ParticleOptions createBreathParticle() {
-        return new DragonFrostParticleType(this.getAgeScale());
+        return new DragonFrostParticleType(this.getAgeScale(), this.breathStyleId);
     }
 
     @Override
@@ -491,7 +491,7 @@ public class IceDragonEntity extends DragonBaseEntity {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() == IafItems.FROST_STEW.get();
+        return !stack.isEmpty() && stack.getItem() == CustomDragons.breedingFood(this.getType(), IafItems.FROST_STEW);
     }
 
     @Override
@@ -527,7 +527,7 @@ public class IceDragonEntity extends DragonBaseEntity {
                 float headPosX = (float) (this.getX() + 1.8F * this.getRenderSize() * (0.3F + radiusAdd) * Mth.cos((float) ((this.getYRot() + 90) * Math.PI / 180)));
                 float headPosZ = (float) (this.getZ() + 1.8F * this.getRenderSize() * (0.3F + radiusAdd) * Mth.sin((float) ((this.getYRot() + 90) * Math.PI / 180)));
                 float headPosY = (float) (this.getY() + 0.5 * this.getRenderSize() * 0.3F);
-                this.level().addParticle(new DragonFrostParticleType(this.getAgeScale()), headPosX, headPosY, headPosZ, 0, 0, 0);
+                this.level().addParticle(this.createBreathParticle(), headPosX, headPosY, headPosZ, 0, 0, 0);
             }
     }
 

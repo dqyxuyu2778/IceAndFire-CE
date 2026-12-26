@@ -1,0 +1,616 @@
+{
+  "dragonsteel/@id@/nuggets": {
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot"
+      }
+    ],
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_nugget",
+      "count": 9
+    }
+  },
+  "dragonsteel/@id@/ingot": {
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+      "nnn",
+      "nnn",
+      "nnn"
+    ],
+    "key": {
+      "n": {
+        "item": "iceandfire:dragonsteel_@id@_nugget"
+      }
+    },
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_ingot",
+      "count": 1
+    }
+  },
+  "dragonsteel/@id@/gear": {
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+      "PbP",
+      "bRb",
+      "PbP"
+    ],
+    "key": {
+      "P": {
+        "item": "iceandfire:dragonsteel_@id@_plate"
+      },
+      "b": {
+        "item": "iceandfire:dragonsteel_@id@_bolt"
+      },
+      "R": {
+        "item": "iceandfire:dragonsteel_@id@_ring"
+      }
+    },
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_gear",
+      "count": 1
+    }
+  },
+  "dragonsteel/@id@/smelt_dust": {
+    "type": "minecraft:smelting",
+    "category": "misc",
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_dust"
+    },
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_ingot",
+      "count": 1
+    },
+    "experience": 0.0,
+    "cookingtime": 200
+  },
+  "dragonsteel/@id@/blast_dust": {
+    "type": "minecraft:blasting",
+    "category": "misc",
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_dust"
+    },
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_ingot",
+      "count": 1
+    },
+    "experience": 0.0,
+    "cookingtime": 100
+  },
+  "create/dragonsteel/@id@/press": {
+    "type": "create:pressing",
+    "ingredients": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot"
+      }
+    ],
+    "results": [
+      {
+        "id": "iceandfire:dragonsteel_@id@_plate",
+        "count": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "create/dragonsteel/@id@/crush": {
+    "type": "create:crushing",
+    "ingredients": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot"
+      }
+    ],
+    "processing_time": 200,
+    "results": [
+      {
+        "id": "iceandfire:dragonsteel_@id@_dust",
+        "count": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "create/dragonsteel/@id@/cut_rods": {
+    "type": "create:cutting",
+    "ingredients": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_plate"
+      }
+    ],
+    "processing_time": 200,
+    "results": [
+      {
+        "id": "iceandfire:dragonsteel_@id@_rod",
+        "count": 2
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "create/dragonsteel/@id@/cut_bolts": {
+    "type": "create:cutting",
+    "ingredients": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_rod"
+      }
+    ],
+    "processing_time": 100,
+    "results": [
+      {
+        "id": "iceandfire:dragonsteel_@id@_bolt",
+        "count": 2
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "create/dragonsteel/@id@/empty_blood": {
+    "type": "create:emptying",
+    "ingredients": [
+      {
+        "item": "iceandfire:@id@_dragon_blood"
+      }
+    ],
+    "results": [
+      {
+        "id": "minecraft:glass_bottle"
+      },
+      {
+        "amount": 250,
+        "id": "iceandfire:@id@_dragon_blood"
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "create/dragonsteel/@id@/fill_blood": {
+    "type": "create:filling",
+    "ingredients": [
+      {
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "type": "neoforge:tag",
+        "amount": 250,
+        "tag": "c:@id@_dragon_blood"
+      }
+    ],
+    "results": [
+      {
+        "id": "iceandfire:@id@_dragon_blood",
+        "count": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "create"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/plate": {
+    "type": "modern_industrialization:compressor",
+    "duration": 100,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_plate",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/rod": {
+    "type": "modern_industrialization:cutting_machine",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_plate",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_rod",
+        "amount": 2
+      }
+    ],
+    "fluid_inputs": [
+      {
+        "fluid": "modern_industrialization:lubricant",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/bolt": {
+    "type": "modern_industrialization:cutting_machine",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_rod",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_bolt",
+        "amount": 2
+      }
+    ],
+    "fluid_inputs": [
+      {
+        "fluid": "modern_industrialization:lubricant",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/dust": {
+    "type": "modern_industrialization:macerator",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_dust",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/ring": {
+    "type": "modern_industrialization:compressor",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_rod",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ring",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/gear": {
+    "type": "modern_industrialization:assembler",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_plate",
+        "amount": 4
+      },
+      {
+        "item": "iceandfire:dragonsteel_@id@_ring",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_gear",
+        "amount": 2
+      }
+    ],
+    "fluid_inputs": [
+      {
+        "fluid": "modern_industrialization:soldering_alloy",
+        "amount": 100
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/pack": {
+    "type": "modern_industrialization:packer",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_nugget",
+        "amount": 9
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot",
+        "amount": 1
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "modern_industrialization/dragonsteel/@id@/unpack": {
+    "type": "modern_industrialization:unpacker",
+    "duration": 200,
+    "eu": 2,
+    "item_inputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_ingot",
+        "amount": 1
+      }
+    ],
+    "item_outputs": [
+      {
+        "item": "iceandfire:dragonsteel_@id@_nugget",
+        "amount": 9
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "modern_industrialization"
+      }
+    ]
+  },
+  "mio_icif/dragonsteel/@id@/powder": {
+    "type": "mio_icif:powder",
+    "count": 1,
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_ingot"
+    },
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_dust",
+      "count": 1
+    },
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "mio_icif"
+      }
+    ]
+  },
+  "mio_icif/dragonsteel/@id@/rolling": {
+    "type": "mio_icif:metal_former_rolling",
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_ingot"
+    },
+    "processingtime": 200,
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_plate",
+      "count": 1
+    },
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "mio_icif"
+      }
+    ]
+  },
+  "mio_icif/dragonsteel/@id@/extruding": {
+    "type": "mio_icif:metal_former_extruding",
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_ingot"
+    },
+    "processingtime": 200,
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_rod",
+      "count": 2
+    },
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "mio_icif"
+      }
+    ]
+  },
+  "mio_icif/dragonsteel/@id@/cutting": {
+    "type": "mio_icif:metal_former_cutting",
+    "ingredient": {
+      "item": "iceandfire:dragonsteel_@id@_rod"
+    },
+    "processingtime": 200,
+    "result": {
+      "id": "iceandfire:dragonsteel_@id@_bolt",
+      "count": 2
+    },
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "mio_icif"
+      }
+    ]
+  },
+  "nuclearcraftneohaul/dragonsteel/@id@/dust": {
+    "type": "nuclearcraftneohaul:manufactory_recipe",
+    "itemIngredients": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:dragonsteel_@id@_ingot"
+        }
+      }
+    ],
+    "itemProducts": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:dragonsteel_@id@_dust"
+        }
+      }
+    ],
+    "powerModifier": 1.0,
+    "radiation": 0.0,
+    "timeModifier": 1.0,
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "nuclearcraftneohaul"
+      }
+    ]
+  },
+  "nuclearcraftneohaul/dragonsteel/@id@/plate": {
+    "type": "nuclearcraftneohaul:pressurizer_recipe",
+    "itemIngredients": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:dragonsteel_@id@_ingot"
+        }
+      }
+    ],
+    "itemProducts": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:dragonsteel_@id@_plate"
+        }
+      }
+    ],
+    "powerModifier": 1.0,
+    "radiation": 0.0,
+    "timeModifier": 1.0,
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "nuclearcraftneohaul"
+      }
+    ]
+  },
+  "nuclearcraftneohaul/dragonsteel/@id@/empty_blood": {
+    "type": "nuclearcraftneohaul:extractor_recipe",
+    "itemIngredients": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:@id@_dragon_blood"
+        }
+      }
+    ],
+    "itemProducts": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "minecraft:glass_bottle"
+        }
+      }
+    ],
+    "powerModifier": 1.0,
+    "radiation": 0.0,
+    "timeModifier": 1.0,
+    "fluidProducts": [
+      {
+        "amount": 250,
+        "ingredient": {
+          "fluid": "iceandfire:@id@_dragon_blood"
+        }
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "nuclearcraftneohaul"
+      }
+    ]
+  },
+  "nuclearcraftneohaul/dragonsteel/@id@/fill_blood": {
+    "type": "nuclearcraftneohaul:infuser_recipe",
+    "itemIngredients": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "minecraft:glass_bottle"
+        }
+      }
+    ],
+    "itemProducts": [
+      {
+        "count": 1,
+        "ingredient": {
+          "item": "iceandfire:@id@_dragon_blood"
+        }
+      }
+    ],
+    "powerModifier": 1.0,
+    "radiation": 0.0,
+    "timeModifier": 1.0,
+    "fluidIngredients": [
+      {
+        "amount": 250,
+        "ingredient": {
+          "fluid": "iceandfire:@id@_dragon_blood"
+        }
+      }
+    ],
+    "neoforge:conditions": [
+      {
+        "type": "neoforge:mod_loaded",
+        "modid": "nuclearcraftneohaul"
+      }
+    ]
+  }
+}

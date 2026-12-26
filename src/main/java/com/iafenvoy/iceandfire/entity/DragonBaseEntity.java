@@ -1,6 +1,7 @@
 package com.iafenvoy.iceandfire.entity;
 
 import com.iafenvoy.iceandfire.api.DragonBreathReceiver;
+import com.iafenvoy.iceandfire.api.DragonBreathStyle;
 import com.google.common.base.Predicate;
 import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
@@ -21,7 +22,6 @@ import com.iafenvoy.iceandfire.network.payload.DragonSetBurnBlockS2CPayload;
 import com.iafenvoy.iceandfire.network.payload.StartRidingMobPayload;
 import com.iafenvoy.iceandfire.registry.*;
 import com.iafenvoy.iceandfire.registry.tag.IafBlockTags;
-import com.iafenvoy.iceandfire.registry.tag.IafItemTags;
 import com.iafenvoy.iceandfire.render.model.IFChainBuffer;
 import com.iafenvoy.iceandfire.render.model.util.LegSolverQuadruped;
 import com.iafenvoy.iceandfire.screen.menu.DragonMenu;
@@ -84,7 +84,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -141,6 +140,10 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     public static Animation ANIMATION_EPIC_ROAR;
     public static Animation ANIMATION_TAILWHACK;
     public final DragonType dragonType;
+    public final DragonSpectra spectra;
+    public final AbyssMotion abyssMotion;
+    /** Visual settings are fixed when the startup catalog is locked. */
+    public final String breathStyleId;
     public final double minimumDamage;
     public final double maximumDamage;
     public final double minimumHealth;
@@ -251,6 +254,10 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     public DragonBaseEntity(EntityType<? extends DragonBaseEntity> t, Level world, DragonType type, double minimumDamage, double maximumDamage, double minimumHealth, double maximumHealth, double minimumSpeed, double maximumSpeed) {
         super(t, world);
         this.dragonType = type;
+        this.spectra = DragonSpectra.of(type.name());
+        this.abyssMotion = "abyss".equals(type.name()) ? new AbyssMotion() : null;
+        var style = DragonBreathStyle.forSpecies(type.name());
+        this.breathStyleId = style.hasColor() || style.hasParticle() ? type.name() : "";
         if (!type.colors().isEmpty()) this.setVariant(type.colors().getFirst().getName());
         this.minimumDamage = minimumDamage;
         this.maximumDamage = maximumDamage;
@@ -330,7 +337,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
         this.goalSelector.addGoal(3, new DragonAIReturnToRoostGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new DragonAIEscortGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new DragonAIAttackMeleeGoal(this, 1.5D, false));
-        this.goalSelector.addGoal(6, new TemptGoal(this, 1.0D, Ingredient.of(IafItemTags.TEMPT_DRAGON), false));
+        this.goalSelector.addGoal(6, new TemptGoal(this, 1.0D, CustomDragons.temptation(this.getType()), false));
         this.goalSelector.addGoal(7, new DragonAIWanderGoal(this, 1.0D));
         this.goalSelector.addGoal(8, new DragonAIWatchClosestGoal(this, LivingEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new DragonAILookIdleGoal(this));
@@ -487,10 +494,14 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     public void updateBurnTarget() {
         if (this.burningTarget != null) {
             var target = this.level().isLoaded(this.burningTarget) ? this.level().getBlockEntity(this.burningTarget) : null;
-            if (target instanceof DragonForgeInputBlockEntity forge && forge.isAssembled() && forge.canDragonFuel(this)
-                    || target instanceof DragonBreathReceiver receiver && receiver.wantsBreath(this)
-                    && DragonBreathReceiver.reachable(this.level(), this.burningTarget, this)) {
-                this.getLookControl().setLookAt(this.burningTarget.getX() + 0.5D, this.burningTarget.getY() + 0.5D, this.burningTarget.getZ() + 0.5D, 180F, 180F);
+            Vec3 point = null;
+            if (target instanceof DragonForgeInputBlockEntity forge && forge.isAssembled())
+                point = forge.breathPoint(this);
+            else if (target instanceof DragonBreathReceiver receiver && receiver.wantsBreath(this)
+                    && DragonBreathReceiver.reachable(this.level(), this.burningTarget, this))
+                point = Vec3.atCenterOf(this.burningTarget);
+            if (point != null) {
+                this.getLookControl().setLookAt(point.x, point.y, point.z, 180F, 180F);
                 this.breathFireAtPos(this.burningTarget);
                 this.setBreathingFire(true);
             } else {
@@ -1573,6 +1584,18 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
 
     @Override
     public void positionRider(@NotNull Entity passenger, @NotNull MoveFunction callback) {
+        if (AbyssMotion.isRider(this, passenger) && hasPassenger(passenger)) {
+            if (isModelDead()) {
+                passenger.stopRiding();
+                return;
+            }
+            setYRot(passenger.getYRot());
+            setYHeadRot(passenger.getYHeadRot());
+            setXRot(passenger.getXRot());
+            Vec3 seat = abyssMotion.feet(this, passenger);
+            callback.accept(passenger, seat.x, seat.y, seat.z);
+            return;
+        }
         super.positionRider(passenger, callback);
         if (this.hasPassenger(passenger)) {
             if (this.getControllingPassenger() == null || !this.getControllingPassenger().getUUID().equals(passenger.getUUID())) {
@@ -1726,6 +1749,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     @Override
     public void tick() {
         super.tick();
+        if (this.spectra != null && !this.level().isClientSide) this.spectra.tick(this);
         // Pick up logins and name changes even when the owner is in another dimension.
         if ((this.tickCount + this.getId()) % 200 == 0 && this.getOwnerUUID() != null)
             this.refreshOwnerName(false);
@@ -1747,6 +1771,11 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
             this.updateParts();
         }
         this.prevDragonPitch = this.getDragonPitch();
+        if (abyssMotion != null) {
+            boolean airborne = !isModelDead() && (isFlying() || isHovering());
+            boolean coast = isGliding() || isDiving() || isFlying() && getDragonPitch() > 19f && getDeltaMovement().y < -.24;
+            abyssMotion.advance(airborne, airborne && isHovering(), coast, Mth.wrapDegrees(getYRot() - yRotO));
+        }
         this.level().getProfiler().push("dragonLogic");
         this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(this.maxUpStep());
         this.isOverAir = this.isOverAirLogic();
@@ -2604,6 +2633,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     }
 
     public Vec3 getRiderPosition() {
+        if (abyssMotion != null) return abyssMotion.saddle(this);
         // The old position is seems to be given by a series compute of magic numbers
         // So I replace the number with an even more magical yet better one I tuned
         // The rider's hitbox and pov is now closer to its model, and less model clipping in first person
@@ -2666,6 +2696,8 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
             return this.position().add(0, 1, 0);
         }
 
+        if (abyssMotion != null && passenger instanceof Player)
+            return abyssMotion.saddle(this).add(0, .12, 0);
         return this.getRiderPosition().add(0, passenger.getBbHeight(), 0);
     }
 
@@ -2740,7 +2772,14 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
     public final void breathAttack(double burnX, double burnY, double burnZ, boolean useCharge) {
         if (NeoForge.EVENT_BUS.post(new DragonFireEvent(this, burnX, burnY, burnZ)).isCanceled()) return;
         if (useCharge) this.performChargeAttack(burnX, burnY, burnZ);
-        else this.performNormalBreathAttack(burnX, burnY, burnZ);
+        else if (spectra == null || !spectra.stream(this,new Vec3(burnX,burnY,burnZ)))
+            this.performNormalBreathAttack(burnX, burnY, burnZ);
+    }
+
+    /** A mechanical receiver uses the muzzle ray, independent of the eye ray used in combat. */
+    protected final boolean aimedAtReceiver(double x, double y, double z) {
+        return burningTarget != null && burningTarget.equals(BlockPos.containing(x,y,z))
+                && level().isLoaded(burningTarget) && level().getBlockEntity(burningTarget) instanceof DragonBreathReceiver;
     }
 
     protected void performNormalBreathAttack(double burnX, double burnY, double burnZ) {
@@ -2749,6 +2788,16 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
         this.burnParticleY = burnY;
         this.burnParticleZ = burnZ;
         Vec3 headPos = this.getHeadPosition();
+        // A large dragon's body can be on the far side even when its muzzle is in front.
+        // Use the same head ray for this automatic shot as for the initial selection.
+        boolean atForge = abyssMotion != null && burningTarget != null && burningTarget.equals(BlockPos.containing(burnX,burnY,burnZ))
+                && level().getBlockEntity(burningTarget) instanceof DragonForgeInputBlockEntity;
+        boolean toReceiver = aimedAtReceiver(burnX,burnY,burnZ);
+        if (atForge || toReceiver) {
+            var hit = level().clip(new ClipContext(headPos, new Vec3(burnX,burnY,burnZ),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (hit.getType() != HitResult.Type.MISS && !burningTarget.equals(hit.getBlockPos())) return;
+        }
         double d2 = burnX - headPos.x;
         double d3 = burnY - headPos.y;
         double d4 = burnZ - headPos.z;
@@ -2760,7 +2809,7 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
             double progressX = headPos.x + d2 * i / distance;
             double progressY = headPos.y + d3 * i / distance;
             double progressZ = headPos.z + d4 * i / distance;
-            if (this.canPositionBeSeen(progressX, progressY, progressZ)) {
+            if (atForge || toReceiver || this.canPositionBeSeen(progressX, progressY, progressZ)) {
                 if (this.random.nextInt(particleCount) == 0) {
                     Vec3 velocity = new Vec3(progressX, progressY, progressZ).subtract(headPos);
                     if (this.level() instanceof ServerLevel serverWorld)
@@ -2773,7 +2822,12 @@ public abstract class DragonBaseEntity extends TamableAnimal implements MenuProv
                 IafDragonDestructionManager.destroyAreaBreath(this.level(), pos, this);
             }
         }
-        if (this.burnProgress >= 40D && this.canPositionBeSeen(burnX, burnY, burnZ)) {
+        if (toReceiver) {
+            if (!level().isClientSide && burnProgress >= 40)
+                IafDragonDestructionManager.destroyAreaBreath(level(), burningTarget, this);
+            return;
+        }
+        if (this.burnProgress >= 40D && (atForge || this.canPositionBeSeen(burnX, burnY, burnZ))) {
             double spawnX = burnX + (this.random.nextFloat() * 3.0) - 1.5;
             double spawnY = burnY + (this.random.nextFloat() * 3.0) - 1.5;
             double spawnZ = burnZ + (this.random.nextFloat() * 3.0) - 1.5;

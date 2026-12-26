@@ -1,0 +1,43 @@
+// Compiled against local, unmodified APIs. None are nested in the Ice and Fire jar.
+def linkMods = providers.gradleProperty('dragonLinkMods')
+        .orElse(providers.environmentVariable('ICEAND_FIRE_MODS')).orElse(file('libs/dragonlink').absolutePath).get()
+def ldDeps = providers.gradleProperty('embeddedLibs')
+        .orElse(providers.environmentVariable('ICEAND_FIRE_LINK_LIBS')).orElse(linkMods).get()
+def linkedApis = fileTree(dir:linkMods, includes:['*appliedenergistics2-19*.jar','*ae2jeiintegration-*.jar',
+        '*ae2cs-1.21.1-*.jar','*ldlib2-neoforge-*.jar','*AstralSorcery-*.jar'])
+def layoutApis = fileTree(dir:ldDeps, includes:['yoga-*.jar','taffy-*.jar'])
+dependencies {
+    compileOnly linkedApis
+    compileOnly fileTree(dir:linkMods, includes:['*nuclearcraftneohaul-*.jar'])
+    compileOnly layoutApis
+}
+
+sourceSets {
+    linkCheck {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+// Keep all validation code and the two Minecraft bootstrap resources out of the distributable.
+def nativeClient = providers.gradleProperty('nativeTestClient').orElse(
+        new File(gradle.gradleUserHomeDir,'caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar').absolutePath)
+def nativeResources = tasks.register('linkNativeResources', Sync) {
+    from { zipTree(file(nativeClient.get())) }
+    include 'assets/minecraft/lang/en_us.json', 'version.json'
+    into layout.buildDirectory.dir('link-native-resources')
+}
+
+def archive = tasks.named('jar')
+['OfflineCheck','DragonLumenCheck','DefaultCheck','ProviderCheck','NativeReturnsCheck','ForgeJeiCheck','LinkIsolationCheck'].each { suite ->
+    def runSuite = tasks.register('verify'+suite, JavaExec) {
+        dependsOn 'linkCheckClasses', archive, nativeResources
+        classpath = sourceSets.linkCheck.output + files(archive) + files(nativeResources) + sourceSets.main.compileClasspath
+        if (suite == "LinkIsolationCheck") classpath = classpath - linkedApis - layoutApis
+        mainClass = 'com.iafenvoy.iceandfire.compat.dragonlink.'+suite
+        args file('src/main/resources/data/iceandfire/dragon_types').absolutePath,
+             layout.buildDirectory.dir('link-generated').get().asFile.absolutePath
+        workingDir = layout.buildDirectory.dir('link-jvm/'+suite).get().asFile
+        doFirst { workingDir.mkdirs() }
+    }
+    tasks.named('check') { dependsOn runSuite }
+}

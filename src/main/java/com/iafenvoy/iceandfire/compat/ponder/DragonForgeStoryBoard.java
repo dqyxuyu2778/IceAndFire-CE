@@ -4,6 +4,8 @@ import com.iafenvoy.iceandfire.IceAndFire;
 import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.item.block.DragonForgeBrickBlock;
+import com.iafenvoy.iceandfire.item.block.DragonForgeCoreBlock;
+import com.iafenvoy.iceandfire.item.block.DragonForgeInputBlock;
 import com.iafenvoy.uranus.util.RandomHelper;
 import net.createmod.ponder.api.scene.PonderStoryBoard;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -11,12 +13,15 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Function;
 
 public class DragonForgeStoryBoard<T extends DragonBaseEntity> implements PonderStoryBoard {
@@ -30,6 +35,29 @@ public class DragonForgeStoryBoard<T extends DragonBaseEntity> implements Ponder
 
     public static ResourceLocation id(DragonType type) {
         return ResourceLocation.fromNamespaceAndPath(IceAndFire.MOD_ID, String.format(Locale.ROOT, "%s_dragon_forge", type.name()));
+    }
+
+    /** Reuse the base schematic and timing, changing only the forge blocks and the dragon. */
+    static PonderStoryBoard forSpecies(DragonType type) {
+        DragonType base = type.archetype();
+        var story = new DragonForgeStoryBoard<>(type::createEntity, DragonBaseEntity.class);
+        var palette = Map.of(
+                DragonForgeBrickBlock.getBlockByType(base), DragonForgeBrickBlock.getBlockByType(type),
+                DragonForgeInputBlock.getBlockByType(base), DragonForgeInputBlock.getBlockByType(type),
+                core(base, true), core(type, true),
+                core(base, false), core(type, false)
+        );
+        return (scene, util) -> {
+            scene.world().modifyBlocks(util.select().fromTo(1, 1, 1, 3, 3, 3), state -> {
+                Block replacement = palette.get(state.getBlock());
+                return replacement == null ? state : replacement.withPropertiesOf(state);
+            }, false);
+            story.program(scene, util);
+        };
+    }
+
+    private static Block core(DragonType type, boolean active) {
+        return BuiltInRegistries.BLOCK.getOptional(IceAndFire.id(DragonForgeCoreBlock.name(type, active))).orElseThrow();
     }
 
     @Override

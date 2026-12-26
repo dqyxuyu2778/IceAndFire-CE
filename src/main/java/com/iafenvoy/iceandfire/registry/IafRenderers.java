@@ -36,11 +36,15 @@ public final class IafRenderers {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(IafEntities.FIRE_DRAGON.get(), x -> new DragonBaseEntityRenderer<>(x, TabulaModelHandlerHelper.getModel(FIRE_DRAGON, new MemorizeSupplier<>(FireDragonTabulaModelAnimator::new))));
-        CustomDragons.FIRE.forEach(holder -> event.registerEntityRenderer(holder.get(), x -> new DragonBaseEntityRenderer<>(x, TabulaModelHandlerHelper.getModel(FIRE_DRAGON, new MemorizeSupplier<>(FireDragonTabulaModelAnimator::new)))));
+        CustomDragons.FIRE.forEach(holder -> event.registerEntityRenderer(holder.get(), context -> StagedFireDragonRenderer.create(context, holder.get())));
         event.registerEntityRenderer(IafEntities.ICE_DRAGON.get(), manager -> new DragonBaseEntityRenderer<>(manager, TabulaModelHandlerHelper.getModel(ICE_DRAGON, new MemorizeSupplier<>(IceDragonTabulaModelAnimator::new))));
-        CustomDragons.ICE.forEach(holder -> event.registerEntityRenderer(holder.get(), manager -> new DragonBaseEntityRenderer<>(manager, TabulaModelHandlerHelper.getModel(ICE_DRAGON, new MemorizeSupplier<>(IceDragonTabulaModelAnimator::new)))));
+        CustomDragons.ICE.forEach(holder -> event.registerEntityRenderer(holder.get(), manager -> new DragonBaseEntityRenderer<>(manager, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.get()).equals(IceAndFire.id("stardust_dragon"))
+                ? com.iafenvoy.iceandfire.render.model.CrownedDragonModel.stardust(manager.getResourceManager())
+                : TabulaModelHandlerHelper.getModel(ICE_DRAGON, new MemorizeSupplier<>(IceDragonTabulaModelAnimator::new)))));
         event.registerEntityRenderer(IafEntities.LIGHTNING_DRAGON.get(), manager -> new LightningDragonEntityRenderer(manager, TabulaModelHandlerHelper.getModel(LIGHTNING_DRAGON, new MemorizeSupplier<>(LightningTabulaDragonAnimator::new))));
-        CustomDragons.LIGHTNING.forEach(holder -> event.registerEntityRenderer(holder.get(), manager -> new LightningDragonEntityRenderer(manager, TabulaModelHandlerHelper.getModel(LIGHTNING_DRAGON, new MemorizeSupplier<>(LightningTabulaDragonAnimator::new)))));
+        CustomDragons.LIGHTNING.forEach(holder -> event.registerEntityRenderer(holder.get(), manager -> new LightningDragonEntityRenderer(manager, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.get()).equals(IceAndFire.id("radium_dragon"))
+                ? com.iafenvoy.iceandfire.render.model.CrownedDragonModel.radium(manager.getResourceManager())
+                : TabulaModelHandlerHelper.getModel(LIGHTNING_DRAGON, new MemorizeSupplier<>(LightningTabulaDragonAnimator::new)))));
         event.registerEntityRenderer(IafEntities.DRAGON_EGG.get(), DragonEggEntityRenderer::new);
         event.registerEntityRenderer(IafEntities.DRAGON_ARROW.get(), DragonArrowEntityRenderer::new);
         event.registerEntityRenderer(IafEntities.DRAGON_SKULL.get(), DragonSkullEntityRenderer::new);
@@ -60,6 +64,7 @@ public final class IafRenderers {
     @SubscribeEvent
     public static void registerParticleRenderers(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(IafParticles.BLOOD.get(), BloodParticle::factory);
+        event.registerSpriteSet(IafParticles.ABYSS_EMBER.get(), AbyssBreathParticle::factory);
         event.registerSpriteSet(IafParticles.DRAGON_FLAME.get(), DragonFlameParticle::factory);
         event.registerSpriteSet(IafParticles.DRAGON_FROST.get(), DragonFrostParticle::factory);
     }
@@ -68,6 +73,16 @@ public final class IafRenderers {
         IArmorRendererBase.register(new BasicArmorRenderer(DragonSteelFireArmorModel::new), IafItems.DRAGONSTEEL_FIRE_HELMET.get(), IafItems.DRAGONSTEEL_FIRE_CHESTPLATE.get(), IafItems.DRAGONSTEEL_FIRE_LEGGINGS.get(), IafItems.DRAGONSTEEL_FIRE_BOOTS.get());
         IArmorRendererBase.register(new BasicArmorRenderer(DragonSteelIceArmorModel::new), IafItems.DRAGONSTEEL_ICE_HELMET.get(), IafItems.DRAGONSTEEL_ICE_CHESTPLATE.get(), IafItems.DRAGONSTEEL_ICE_LEGGINGS.get(), IafItems.DRAGONSTEEL_ICE_BOOTS.get());
         IArmorRendererBase.register(new BasicArmorRenderer(DragonSteelLightningArmorModel::new), IafItems.DRAGONSTEEL_LIGHTNING_HELMET.get(), IafItems.DRAGONSTEEL_LIGHTNING_CHESTPLATE.get(), IafItems.DRAGONSTEEL_LIGHTNING_LEGGINGS.get(), IafItems.DRAGONSTEEL_LIGHTNING_BOOTS.get());
+        for (var set : DragonEquipment.PLAYER_SETS) {
+            BasicArmorRenderer renderer = switch (set.base()) {
+                case "fire" -> new BasicArmorRenderer(DragonSteelFireArmorModel::new);
+                case "ice" -> new BasicArmorRenderer(DragonSteelIceArmorModel::new);
+                case "lightning" -> new BasicArmorRenderer(DragonSteelLightningArmorModel::new);
+                default -> throw new IllegalStateException(set.base());
+            };
+            IArmorRendererBase.register(renderer, set.items().stream().map(java.util.function.Supplier::get)
+                    .toArray(net.minecraft.world.item.Item[]::new));
+        }
         for (DragonColor armor : IafRegistries.DRAGON_COLOR)
             IArmorRendererBase.register(new ScaleArmorRenderer(), armor.helmet.get(), armor.chestplate.get(), armor.leggings.get(), armor.boots.get());
     }

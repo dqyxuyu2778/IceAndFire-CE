@@ -207,11 +207,7 @@ public final class ServerEvents {
     public static void onLivingHurt(LivingDamageEvent.Pre event) {
         LivingEntity entity = event.getEntity();
         DamageSource source = event.getSource();
-        if (source.is(DamageTypes.LIGHTNING_BOLT) &&
-                entity.getItemBySlot(EquipmentSlot.HEAD).is(IafItems.DRAGONSTEEL_LIGHTNING_HELMET.get()) &&
-                entity.getItemBySlot(EquipmentSlot.CHEST).is(IafItems.DRAGONSTEEL_LIGHTNING_CHESTPLATE.get()) &&
-                entity.getItemBySlot(EquipmentSlot.LEGS).is(IafItems.DRAGONSTEEL_LIGHTNING_LEGGINGS.get()) &&
-                entity.getItemBySlot(EquipmentSlot.FEET).is(IafItems.DRAGONSTEEL_LIGHTNING_BOOTS.get()))
+        if (source.is(DamageTypes.LIGHTNING_BOLT) && DragonSteelArmorItem.hasLightningSet(entity))
             event.setNewDamage(0);
     }
 }

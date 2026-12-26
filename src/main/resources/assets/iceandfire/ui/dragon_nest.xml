@@ -1,0 +1,7 @@
+<ldlib2-ui>
+  <stylesheet location="ldlib2:lss/mc.lss" />
+  <root style="width: 176; height: 182">
+    <item-slot id="slot0" style="position: absolute; left: 23; top: 33; width: 18; height: 18; padding-all: 0;" />
+    <inventory-slots id="inventory" style="position: absolute; left: 7; top: 97; width: 162; height: 76; padding-all: 0;" />
+  </root>
+</ldlib2-ui>

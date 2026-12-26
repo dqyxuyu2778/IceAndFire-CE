@@ -11,6 +11,7 @@ public final class DragonCatalog {
     private DragonCatalog() {}
     private static final Map<String, DragonDefinition> BUILT_INS = builtIns();
     private static final Map<String, DragonDefinition.Builder> SCRIPTS = new TreeMap<>();
+    private static final Map<String, DragonBreathStyle.Builder> BREATH_OVERRIDES = new TreeMap<>();
     private static volatile Map<String, DragonDefinition> catalog;
 
     private static Map<String, DragonDefinition> builtIns() {
@@ -34,6 +35,16 @@ public final class DragonCatalog {
         return builder;
     }
 
+    /** Built-ins keep their reserved registry IDs, skins and equipment. Only their VFX are mutable. */
+    public static synchronized DragonBreathStyle.Builder breath(String id) {
+        if (catalog != null) throw new IllegalStateException("Dragon registry is locked. Restart to change breath effects.");
+        if (!BUILT_INS.containsKey(id)) throw new IllegalArgumentException("Use breathColor/breathParticle on the new species builder: " + id);
+        var builder = new DragonBreathStyle.Builder();
+        if (BREATH_OVERRIDES.putIfAbsent(id, builder) != null)
+            throw new IllegalArgumentException("Duplicate breath style: " + id);
+        return builder;
+    }
+
     public static synchronized void freeze(Path configDirectory) {
         if (catalog != null) return;
         Map<String, DragonDefinition> types = new LinkedHashMap<>(BUILT_INS);
@@ -42,12 +53,19 @@ public final class DragonCatalog {
                 for (Path p : paths.filter(p -> p.toString().endsWith(".json") && Files.isRegularFile(p)).sorted().toList()) {
                     String id = p.getFileName().toString().replaceFirst("\\.json$", "");
                     try (Reader in = Files.newBufferedReader(p)) {
-                        if (types.putIfAbsent(id, DragonDefinition.parse(id, JsonParser.parseReader(in).getAsJsonObject())) != null)
+                        var json = JsonParser.parseReader(in).getAsJsonObject();
+                        if (BUILT_INS.containsKey(id)) {
+                            if (!json.keySet().equals(Set.of("breath")) || !json.get("breath").isJsonObject())
+                                throw new IllegalArgumentException("Built-in species only accept a breath override: " + id);
+                            if (BREATH_OVERRIDES.containsKey(id)) throw new IllegalArgumentException("Duplicate breath style: " + id);
+                            types.put(id, BUILT_INS.get(id).withBreath(DragonBreathStyle.parse(json.getAsJsonObject("breath"))));
+                        } else if (types.putIfAbsent(id, DragonDefinition.parse(id, json)) != null)
                             throw new IllegalArgumentException("Duplicate dragon species " + id);
                     } catch (RuntimeException e) { throw new IllegalArgumentException("Invalid dragon species in " + p, e); }
                 }
             } catch (IOException e) { throw new UncheckedIOException(e); }
         }
+        BREATH_OVERRIDES.forEach((id, style) -> types.put(id, BUILT_INS.get(id).withBreath(style.build())));
         SCRIPTS.forEach((id, builder) -> {
             if (types.putIfAbsent(id, builder.build()) != null) throw new IllegalArgumentException("Duplicate dragon species: " + id);
         });
@@ -59,6 +77,7 @@ public final class DragonCatalog {
         }
         catalog = Collections.unmodifiableMap(types);
         SCRIPTS.clear();
+        BREATH_OVERRIDES.clear();
     }
 
     public static boolean frozen() { return catalog != null; }
@@ -66,8 +85,12 @@ public final class DragonCatalog {
         if (catalog == null) throw new IllegalStateException("Wait for NewRegistryEvent at LOW priority");
         return catalog.values();
     }
+    static DragonDefinition find(String id) {
+        var snapshot = catalog;
+        return (snapshot == null ? BUILT_INS : snapshot).get(id);
+    }
     public static DragonDefinition get(String id) {
-        return Objects.requireNonNull((catalog == null ? BUILT_INS : catalog).get(id), "Unknown dragon: " + id);
+        return Objects.requireNonNull(find(id), "Unknown dragon: " + id);
     }
     public static Optional<DragonDefinition> byEntity(String path) {
         if (!path.endsWith("_dragon")) return Optional.empty();

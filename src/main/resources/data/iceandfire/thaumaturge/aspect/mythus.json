@@ -1,0 +1,9 @@
+{
+  "color": 14276011,
+  "components": [
+    "thaumaturge:bestia",
+    "thaumaturge:praecantatio"
+  ],
+  "tag": "mythus",
+  "texture": "iceandfire:textures/aspects/mythus.png"
+}

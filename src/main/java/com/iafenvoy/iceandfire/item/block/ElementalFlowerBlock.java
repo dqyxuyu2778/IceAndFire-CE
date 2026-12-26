@@ -19,8 +19,15 @@ import org.jetbrains.annotations.NotNull;
 public class ElementalFlowerBlock extends BushBlock {
     private static final MapCodec<? extends BushBlock> CODEC = simpleCodec(s -> new ElementalFlowerBlock());
 
+    private final String base;
+
     public ElementalFlowerBlock() {
+        this("");
+    }
+
+    public ElementalFlowerBlock(String base) {
         super(Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS).offsetType(OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+        this.base = base;
     }
 
     @Override
@@ -37,9 +44,9 @@ public class ElementalFlowerBlock extends BushBlock {
     public boolean mayPlaceOn(BlockState state, @NotNull BlockGetter world, @NotNull BlockPos pos) {
         if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) || state.is(Blocks.FARMLAND) || state.is(BlockTags.SAND))
             return true;
-        if (this == IafBlocks.FIRE_LILY.get())
+        if (this == IafBlocks.FIRE_LILY.get() || "fire".equals(this.base))
             return state.is(BlockTags.SAND) || state.is(Blocks.NETHERRACK);
-        else if (this == IafBlocks.LIGHTNING_LILY.get())
+        else if (this == IafBlocks.LIGHTNING_LILY.get() || "lightning".equals(this.base))
             // #minecraft:dirt covers the grass block, dirt, podzol, moss and mud variants. The grasses tag holds the
             // grass plants (short_grass, fern, ...), so using it here let the lily be placed on top of a grass plant.
             return state.is(BlockTags.DIRT);

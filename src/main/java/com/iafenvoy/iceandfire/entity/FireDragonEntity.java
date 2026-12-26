@@ -20,6 +20,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
+import com.iafenvoy.iceandfire.item.block.entity.DragonForgeInputBlockEntity;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -150,7 +151,10 @@ public class FireDragonEntity extends DragonBaseEntity {
                 if (this.tickCount % 5 == 0) {
                     this.playSound(IafSounds.FIREDRAGON_BREATH.get(), 4, 1);
                 }
-                this.breathAttack(burningTarget.getX() + 0.5D, burningTarget.getY() + 0.5D, burningTarget.getZ() + 0.5D, false);
+                // The body turn above may move a stage-five muzzle across the whole forge.
+                Vec3 point = abyssMotion != null && level().getBlockEntity(burningTarget) instanceof DragonForgeInputBlockEntity forge
+                        ? forge.breathPoint(this) : Vec3.atCenterOf(burningTarget);
+                if (point != null) this.breathAttack(point.x, point.y, point.z, false);
             }
         } else {
             this.setBreathingFire(true);
@@ -361,7 +365,7 @@ public class FireDragonEntity extends DragonBaseEntity {
 
     @Override
     public ParticleOptions createBreathParticle() {
-        return new DragonFlameParticleType(this.getAgeScale());
+        return new DragonFlameParticleType(this.getAgeScale(), this.breathStyleId);
     }
 
     @Override
@@ -391,7 +395,7 @@ public class FireDragonEntity extends DragonBaseEntity {
 
     @Override
     public boolean isFood(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() == IafItems.FIRE_STEW.get();
+        return !stack.isEmpty() && stack.getItem() == CustomDragons.breedingFood(this.getType(), IafItems.FIRE_STEW);
     }
 
     @Override
@@ -413,7 +417,7 @@ public class FireDragonEntity extends DragonBaseEntity {
                 float headPosX = (float) (this.getX() + 1.8F * this.getRenderSize() * (0.3F + radiusAdd) * Mth.cos((float) ((this.getYRot() + 90) * Math.PI / 180)));
                 float headPosZ = (float) (this.getY() + 1.8F * this.getRenderSize() * (0.3F + radiusAdd) * Mth.sin((float) ((this.getYRot() + 90) * Math.PI / 180)));
                 float headPosY = (float) (this.getZ() + 0.5 * this.getRenderSize() * 0.3F);
-                this.level().addParticle(new DragonFlameParticleType(this.getAgeScale()), headPosX, headPosY, headPosZ, 0, 0, 0);
+                this.level().addParticle(this.createBreathParticle(), headPosX, headPosY, headPosZ, 0, 0, 0);
             }
     }
 

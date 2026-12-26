@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -22,48 +23,23 @@ import java.util.function.Supplier;
 public final class IafArmorMaterials {
     public static final DeferredRegister<ArmorMaterial> REGISTRY = DeferredRegister.create(Registries.ARMOR_MATERIAL, IceAndFire.MOD_ID);
 
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_FIRE = register(
-            "dragonsteel_fire",
-            new int[]{
-                    IafCommonConfig.INSTANCE.armors.dragonsteelBootsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelLeggingsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelChestplateArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelHelmetArmor.getValue()
-            },
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorEnchantability.getValue(),
-            SoundEvents.ARMOR_EQUIP_DIAMOND,
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorToughness.getValue().floatValue(),
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorKnockbackResistance.getValue().floatValue(),
-            new MemorizeSupplier<>(() -> Ingredient.of(IafItems.DRAGONSTEEL_FIRE_INGOT.get()))
-    );
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_ICE = register(
-            "dragonsteel_ice",
-            new int[]{
-                    IafCommonConfig.INSTANCE.armors.dragonsteelBootsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelLeggingsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelChestplateArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelHelmetArmor.getValue()
-            },
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorEnchantability.getValue(),
-            SoundEvents.ARMOR_EQUIP_DIAMOND,
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorToughness.getValue().floatValue(),
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorKnockbackResistance.getValue().floatValue(),
-            new MemorizeSupplier<>(() -> Ingredient.of(IafItems.DRAGONSTEEL_ICE_INGOT.get()))
-    );
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_LIGHTNING = register(
-            "dragonsteel_lightning",
-            new int[]{
-                    IafCommonConfig.INSTANCE.armors.dragonsteelBootsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelLeggingsArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelChestplateArmor.getValue(),
-                    IafCommonConfig.INSTANCE.armors.dragonsteelHelmetArmor.getValue()
-            },
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorEnchantability.getValue(),
-            SoundEvents.ARMOR_EQUIP_DIAMOND,
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorToughness.getValue().floatValue(),
-            IafCommonConfig.INSTANCE.armors.dragonsteelArmorKnockbackResistance.getValue().floatValue(),
-            new MemorizeSupplier<>(() -> Ingredient.of(IafItems.DRAGONSTEEL_LIGHTNING_INGOT.get()))
-    );
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_FIRE =
+            dragonsteel("fire", () -> IafItems.DRAGONSTEEL_FIRE_INGOT.get());
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_ICE =
+            dragonsteel("ice", () -> IafItems.DRAGONSTEEL_ICE_INGOT.get());
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> DRAGONSTEEL_LIGHTNING =
+            dragonsteel("lightning", () -> IafItems.DRAGONSTEEL_LIGHTNING_INGOT.get());
+
+    static DeferredHolder<ArmorMaterial, ArmorMaterial> dragonsteel(String species, Supplier<? extends Item> ingot) {
+        var armor = IafCommonConfig.INSTANCE.armors;
+        return register("dragonsteel_" + species,
+                new int[]{armor.dragonsteelBootsArmor.getValue(), armor.dragonsteelLeggingsArmor.getValue(),
+                        armor.dragonsteelChestplateArmor.getValue(), armor.dragonsteelHelmetArmor.getValue()},
+                armor.dragonsteelArmorEnchantability.getValue(), SoundEvents.ARMOR_EQUIP_DIAMOND,
+                armor.dragonsteelArmorToughness.getValue().floatValue(),
+                armor.dragonsteelArmorKnockbackResistance.getValue().floatValue(),
+                new MemorizeSupplier<>(() -> Ingredient.of(ingot.get())));
+    }
 
     private static int[] protection(List<Integer> configured, int[] fallback) {
         if (configured == null || configured.size() < 4) return fallback;

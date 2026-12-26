@@ -1,5 +1,6 @@
 package com.iafenvoy.iceandfire.compat.kubejs;
 
+import com.iafenvoy.iceandfire.api.DragonBreathStyle;
 import com.iafenvoy.iceandfire.api.DragonCatalog;
 import com.iafenvoy.iceandfire.api.DragonDefinition;
 import dev.latvian.mods.kubejs.event.*;
@@ -18,6 +19,7 @@ public final class DragonPlugin implements KubeJSPlugin {
         if (manager.scriptType == ScriptType.STARTUP && !DragonCatalog.frozen()) TYPES.post(ScriptType.STARTUP, new Registration());
     }
     public static final class Registration implements KubeEvent {
+        public DragonBreathStyle.Builder breath(String id) { return DragonCatalog.breath(id); }
         public DragonDefinition.Builder create(String id) { return DragonCatalog.create(id); }
     }
 }

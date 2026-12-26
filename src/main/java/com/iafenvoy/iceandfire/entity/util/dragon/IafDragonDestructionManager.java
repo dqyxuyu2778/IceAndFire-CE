@@ -38,14 +38,11 @@ public class IafDragonDestructionManager {
         if (NeoForge.EVENT_BUS.post(new DragonFireDamageWorldEvent(dragon, center.getX(), center.getY(), center.getZ())).isCanceled())
             return;
 
-        // A deliberately focused stream is not an area attack. The vanilla breath
-        // code invokes this once for every intercepted ray segment and jitters its
-        // endpoint by +/-1.5 around the target centre. Wait for the stream to arrive
-        // before notifying exactly the requested receiver. Regular combat and
-        // ordinary dragonforges retain their original handling below.
+        // Focused machine streams deliver the exact endpoint once per tick, after warm-up.
+        // Re-check the target after the event, since an observer can remove it or stop the dragon.
         BlockPos focus = dragon.burningTarget;
         if (focus != null && level.isLoaded(focus) && level.getBlockEntity(focus) instanceof DragonBreathReceiver receiver) {
-            if (!level.isClientSide && dragon.burnProgress >= 40 && focus.distSqr(center) <= 3
+            if (!level.isClientSide && dragon.burnProgress >= 40 && focus.equals(center)
                     && receiver.wantsBreath(dragon) && DragonBreathReceiver.reachable(level, focus, dragon))
                 receiver.onBreathContact(dragon);
             return;
@@ -72,7 +69,8 @@ public class IafDragonDestructionManager {
             BlockPos.betweenClosedStream(center.offset(-1, -1, -1), center.offset(1, 1, 1)).forEach(position -> {
                 var target = level.getBlockEntity(position);
                 if (target instanceof DragonBreathReceiver receiver) {
-                    if (!level.isClientSide && receiver.wantsBreath(dragon)) receiver.onBreathContact(dragon);
+                    if (!level.isClientSide && focus == null && receiver.wantsBreath(dragon)
+                            && DragonBreathReceiver.exposed(level, position, dragon)) receiver.onBreathContact(dragon);
                     return;
                 }
                 if (target instanceof DragonForgeInputBlockEntity forge) {
@@ -96,7 +94,8 @@ public class IafDragonDestructionManager {
             BlockPos.betweenClosedStream(center.offset(-x, -y, -z), center.offset(x, y, z)).forEach(position -> {
                 var target = level.getBlockEntity(position);
                 if (target instanceof DragonBreathReceiver receiver) {
-                    if (!level.isClientSide && receiver.wantsBreath(dragon)) receiver.onBreathContact(dragon);
+                    if (!level.isClientSide && focus == null && center.distSqr(position) <= ff && receiver.wantsBreath(dragon)
+                            && DragonBreathReceiver.exposed(level, position, dragon)) receiver.onBreathContact(dragon);
                     return;
                 }
                 if (target instanceof DragonForgeInputBlockEntity forge) {

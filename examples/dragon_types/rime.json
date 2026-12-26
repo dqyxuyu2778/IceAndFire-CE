@@ -5,6 +5,10 @@
   "zh_name": "霜",
   "tint": "#93E9FF",
   "piscivore": true,
+  "breath": {
+    "color": "#61E8FF",
+    "particle": "minecraft:snowflake"
+  },
   "variants": [
     { "id": "rime_pale", "skin": "white", "formatting": "aqua" }
   ]

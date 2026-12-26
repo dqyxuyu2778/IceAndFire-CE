@@ -7,14 +7,19 @@ import com.iafenvoy.iceandfire.data.DragonColor;
 import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.entity.*;
 import com.iafenvoy.iceandfire.item.*;
+import com.iafenvoy.iceandfire.item.block.ElementalFlowerBlock;
 import com.iafenvoy.iceandfire.item.block.GenericBlock;
 import com.iafenvoy.iceandfire.item.block.DragonScalesBlock;
 import com.iafenvoy.iceandfire.render.texture.DragonTextureProvider;
 import net.minecraft.ChatFormatting;
+import com.iafenvoy.iceandfire.registry.tag.IafItemTags;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -34,6 +39,9 @@ public final class CustomDragons {
     private static final List<Supplier<Block>> CORES = new ArrayList<>(), INPUTS = new ArrayList<>(), BRICKS = new ArrayList<>();
     private static final Map<String, Supplier<? extends EntityType<? extends DragonBaseEntity>>> ENTITIES = new HashMap<>();
     private static final Map<String, Supplier<Item>> ITEMS = new HashMap<>();
+
+    // registerGoals runs in the Mob constructor, before DragonBaseEntity sets its dragonType.
+    private static final Map<ResourceLocation, Supplier<Item>> BREEDING_STEWS = new HashMap<>();
 
     public static void register(NewRegistryEvent event) {
         DragonCatalog.freeze(FMLPaths.CONFIGDIR.get().resolve("iceandfire/dragon_types"));
@@ -66,7 +74,13 @@ public final class CustomDragons {
         ITEMS.put(def.bloodId(), IafItems.registerItem(def.bloodId(), () -> new Item(new Item.Properties())));
         ITEMS.put(def.dragonId() + "_heart", IafItems.registerItem(def.dragonId() + "_heart", () -> new Item(new Item.Properties())));
         ITEMS.put(def.dragonId() + "_flesh", IafItems.registerItem(def.dragonId() + "_flesh", () -> new DragonFleshItem(type)));
-        IafItems.registerItem(def.steelId(), () -> new Item(new Item.Properties()));
+        if (def.breedingLily()) {
+            IafBlocks.register(def.lilyId(), () -> new ElementalFlowerBlock(def.base()));
+            BREEDING_STEWS.put(IceAndFire.id(def.dragonId()),
+                    IafItems.registerItem(def.stewId(), () -> new Item(new Item.Properties())));
+        }
+        var ingot = IafItems.registerItem(def.steelId(), () -> new Item(new Item.Properties()));
+        DragonEquipment.register(def, ingot);
         IafBlocks.register("dragonsteel_" + id + "_block", () -> GenericBlock.builder(10.0F, 1000.0F, SoundType.METAL, MapColor.METAL, null, null, false));
         BRICKS.add(IafBlocks.forgeBrick(type));
         INPUTS.add(IafBlocks.forgeInput(type));
@@ -79,6 +93,15 @@ public final class CustomDragons {
     }
     private static EntityType<? extends DragonBaseEntity> entity(DragonDefinition def) {
         return ENTITIES.get(def.id()).get();
+    }
+
+    public static Item breedingFood(EntityType<?> entity, Supplier<Item> original) {
+        return BREEDING_STEWS.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(entity), original).get();
+    }
+
+    public static Ingredient temptation(EntityType<?> entity) {
+        var stew = BREEDING_STEWS.get(BuiltInRegistries.ENTITY_TYPE.getKey(entity));
+        return stew == null ? Ingredient.of(IafItemTags.TEMPT_DRAGON) : Ingredient.of(stew.get());
     }
 
     public static Item drop(DragonType type, String suffix, Supplier<Item> fallback) {

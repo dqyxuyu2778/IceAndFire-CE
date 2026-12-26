@@ -17,11 +17,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "iceandfire:dragonsteel_fire_ingot",
-              "iceandfire:dragonsteel_ice_ingot",
-              "iceandfire:dragonsteel_lightning_ingot"
-            ]
+            "items": "#iceandfire:dragon_steels"
           }
         ]
       }

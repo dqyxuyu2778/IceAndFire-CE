@@ -145,12 +145,23 @@ public class DragonEggEntity extends LivingEntity implements BlacklistedFromStat
 
     public void updateEggCondition() {
         DragonType dragonType = this.getEggType().getType();
-        EggTicker ticker = TICKERS.get(dragonType.archetype());
-        boolean hatched = this.getDragonAge() > IafCommonConfig.INSTANCE.dragon.eggBornTime.getValue();
-        if (ticker != null) this.setLocationValid(ticker.tick(this, this.level(), this.blockPosition(), hatched));
+        boolean custom = Incubation.custom(dragonType.name());
+        int required = IafCommonConfig.INSTANCE.dragon.eggBornTime.getValue();
+        boolean hatched = this.getDragonAge() > required;
+        if (custom) {
+            if (!(this.level() instanceof net.minecraft.server.level.ServerLevel server)) return;
+            boolean valid = Incubation.matches(dragonType,server,this.blockPosition());
+            this.setLocationValid(valid);
+            if (!valid) return;
+            this.setDragonAge(this.getDragonAge() + 1);
+            hatched = this.getDragonAge() >= required;
+        } else {
+            EggTicker ticker = TICKERS.get(dragonType.archetype());
+            if (ticker != null) this.setLocationValid(ticker.tick(this, this.level(), this.blockPosition(), hatched));
+        }
 
         if (hatched) {
-            this.level().setBlockAndUpdate(this.blockPosition(), Blocks.AIR.defaultBlockState());
+            if (!custom) this.level().setBlockAndUpdate(this.blockPosition(), Blocks.AIR.defaultBlockState());
             DragonBaseEntity dragon = dragonType.createEntity(this.level());
             assert dragon != null;
             dragon.setVariant(this.getEggType().getName());

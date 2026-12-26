@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/fire_dragon_blood_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/fire_dragon_blood_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/ice_dragon_blood_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/ice_dragon_blood_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/lightning_dragon_blood_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "iceandfire:fluid/lightning_dragon_blood_flow"
+    }
+  ]
+}

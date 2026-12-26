@@ -3,6 +3,7 @@ package com.iafenvoy.iceandfire.item.block.entity;
 import com.iafenvoy.iceandfire.data.DragonType;
 import com.iafenvoy.iceandfire.item.block.DragonForgeBrickBlock;
 import com.iafenvoy.iceandfire.item.block.DragonForgeCoreBlock;
+import com.iafenvoy.iceandfire.item.block.DragonForgeInputBlock;
 import com.iafenvoy.iceandfire.recipe.DragonForgeRecipe;
 import com.iafenvoy.iceandfire.registry.*;
 import com.iafenvoy.iceandfire.screen.menu.DragonForgeMenu;
@@ -175,6 +176,9 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
         return 64;
     }
 
+    /** Current recipe work only. The active recipe owns the maximum. */
+    public double getCookProgress() { return this.cookTime; }
+
     public boolean isBurning() {
         return this.cookTime > 0;
     }
@@ -253,8 +257,9 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
     @Override
     public boolean canPlaceItem(int index, @NotNull ItemStack stack) {
         return switch (index) {
-            case 1 -> this.getRecipes().stream().anyMatch(item -> item.isValidBlood(stack));
-            case 0 -> true;//getRecipes().stream().anyMatch(item -> item.isValidInput(stack))
+            case 1 -> this.getRecipes().stream().anyMatch(recipe ->
+                    recipe.getDragonType().equals(this.getDragonType().name()) && recipe.isValidBlood(stack));
+            case 0 -> true; // Preserve CE's primary material fallback.
             default -> false;
         };
     }
@@ -343,7 +348,7 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
 
     public boolean assembled() {
         return this.checkBoneCorners(this.worldPosition.below()) && this.checkBrickSlots(this.worldPosition.below()) && this.checkBrickCorners(this.worldPosition)
-                && this.atleastThreeAreBricks(this.worldPosition) && this.checkY(this.worldPosition) && this.checkBoneCorners(this.worldPosition.above()) && this.checkBrickSlots(this.worldPosition.above());
+                && this.hasMatchingInputAndBricks() && this.checkY(this.worldPosition) && this.checkBoneCorners(this.worldPosition.above()) && this.checkBrickSlots(this.worldPosition.above());
     }
 
     private Block getBrick() {
@@ -355,14 +360,19 @@ public class DragonForgeBlockEntity extends BaseContainerBlockEntity implements 
         return this.level.getBlockState(pos).getBlock() == block;
     }
 
-    private boolean atleastThreeAreBricks(BlockPos pos) {
-        int count = 0;
+    private boolean hasMatchingInputAndBricks() {
+        assert this.level != null;
+        Block brick = this.getBrick();
+        DragonType type = this.getDragonType();
+        boolean foundInput = false;
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            assert this.level != null;
-            if (this.level.getBlockState(pos.relative(facing)).getBlock() == this.getBrick())
-                count++;
+            Block side = this.level.getBlockState(this.worldPosition.relative(facing)).getBlock();
+            if (side == brick) continue;
+            if (foundInput || !(side instanceof DragonForgeInputBlock input) || input.getDragonType() != type)
+                return false;
+            foundInput = true;
         }
-        return count > 2;
+        return foundInput;
     }
 
     @Override

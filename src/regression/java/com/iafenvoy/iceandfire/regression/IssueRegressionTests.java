@@ -525,6 +525,7 @@ public final class IssueRegressionTests {
             helper.setBlock(POS.offset(x, y, z), block);
         }
         helper.setBlock(POS, IafBlocks.DRAGONFORGE_FIRE_CORE_DISABLED.get());
+        helper.setBlock(POS.north(), IafBlocks.DRAGONFORGE_FIRE_INPUT.get());
         return helper.getBlockEntity(POS);
     }
 

@@ -12,6 +12,8 @@ public final class NetworkManager {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(DragonCast.ID, DragonCast.CODEC, (packet,ctx) -> ctx.enqueueWork(() ->
+                com.iafenvoy.iceandfire.client.spectra.DragonEffects.receive(packet)));
 
         registrar.playToClient(DragonSetBurnBlockS2CPayload.ID, DragonSetBurnBlockS2CPayload.CODEC, ClientNetworkHandlers::handleDragonSetBurnBlock);
         registrar.playToClient(LightningBoltS2CPayload.ID, LightningBoltS2CPayload.CODEC, ClientNetworkHandlers::handleLightningBolt);

@@ -17,6 +17,9 @@ public class DragonFrostParticle extends TextureSheetParticle {
         this.hasPhysics = false;
         this.pickSprite(spriteProvider);
         this.setParticleSpeed(RandomHelper.randomize(velocityX, 0.5), RandomHelper.randomize(velocityY, 0.5), RandomHelper.randomize(velocityZ, 0.5));
+        if (!parameters.getSpecies().isEmpty())
+            this.setSprite(DragonBreathVisuals.apply(this, this.sprite, parameters.getSpecies(), world,
+                    x, y, z, velocityX, velocityY, velocityZ));
     }
 
     public static ParticleProvider<DragonFrostParticleType> factory(SpriteSet spriteProvider) {

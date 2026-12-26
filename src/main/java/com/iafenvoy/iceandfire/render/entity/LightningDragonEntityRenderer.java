@@ -1,6 +1,8 @@
 package com.iafenvoy.iceandfire.render.entity;
 
+import com.iafenvoy.iceandfire.api.DragonBreathStyle;
 import com.iafenvoy.iceandfire.entity.LightningDragonEntity;
+import com.iafenvoy.iceandfire.particle.DragonBreathVisuals;
 import com.iafenvoy.iceandfire.render.misc.LightningBoltData;
 import com.iafenvoy.iceandfire.render.misc.LightningRenderer;
 import com.iafenvoy.uranus.client.model.TabulaModel;
@@ -15,6 +17,17 @@ import org.jetbrains.annotations.NotNull;
 
 public class LightningDragonEntityRenderer extends DragonBaseEntityRenderer<LightningDragonEntity> {
     private final LightningRenderer lightningRenderer = new LightningRenderer();
+    private int lastColor = -1;
+    private LightningBoltData.BoltRenderInfo coloredBolt;
+
+    private LightningBoltData.BoltRenderInfo electricity(DragonBreathStyle style) {
+        if (!style.hasColor()) return LightningBoltData.BoltRenderInfo.ELECTRICITY;
+        if (lastColor != style.color()) {
+            lastColor = style.color();
+            coloredBolt = LightningBoltData.BoltRenderInfo.electricity(lastColor);
+        }
+        return coloredBolt;
+    }
 
     public LightningDragonEntityRenderer(EntityRendererProvider.Context context, TabulaModel<LightningDragonEntity> modelSupplier) {
         super(context, modelSupplier);
@@ -41,7 +54,7 @@ public class LightningDragonEntityRenderer extends DragonBaseEntityRenderer<Ligh
     public void render(@NotNull LightningDragonEntity entityIn, float entityYaw, float partialTicks, @NotNull PoseStack matrixStackIn, @NotNull MultiBufferSource bufferIn, int packedLightIn) {
         super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
         matrixStackIn.pushPose();
-        if (entityIn.hasLightningTarget()) {
+        if (entityIn.spectra == null && entityIn.hasLightningTarget()) {
             Minecraft client = Minecraft.getInstance();
             assert client.player != null;
             double dist = client.player.distanceTo(entityIn);
@@ -49,7 +62,9 @@ public class LightningDragonEntityRenderer extends DragonBaseEntityRenderer<Ligh
                 Vec3 Vector3d1 = entityIn.getHeadPosition();
                 Vec3 Vector3d = new Vec3(entityIn.getLightningTargetX(), entityIn.getLightningTargetY(), entityIn.getLightningTargetZ());
                 float energyScale = 0.4F * entityIn.getAgeScale();
-                LightningBoltData bolt = new LightningBoltData(LightningBoltData.BoltRenderInfo.ELECTRICITY, Vector3d1, Vector3d, 15)
+                var style = DragonBreathStyle.forSpecies(entityIn.breathStyleId);
+                if (style.hasParticle()) DragonBreathVisuals.lightning(entityIn, style, Vector3d1, Vector3d);
+                LightningBoltData bolt = new LightningBoltData(electricity(style), Vector3d1, Vector3d, 15)
                         .size(0.05F * getBoundedScale(energyScale))
                         .lifespan(4)
                         .spawn(LightningBoltData.SpawnFunction.NO_DELAY);

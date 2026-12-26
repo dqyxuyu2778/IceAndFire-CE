@@ -2,6 +2,9 @@ package com.iafenvoy.iceandfire.event.handler;
 
 import com.iafenvoy.iceandfire.data.component.ChainData;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
+import com.iafenvoy.iceandfire.entity.util.dragon.AbyssMotion;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import com.iafenvoy.iceandfire.entity.util.ICustomMoveController;
 import com.iafenvoy.iceandfire.network.payload.DragonControlC2SPayload;
 import com.iafenvoy.iceandfire.registry.IafKeyMappings;
@@ -43,6 +46,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class ClientEvents {
     private static final float MIN_DISTANCE = 2F;
     private static float cameraDistance = 4F;
+    private static float abyssCameraOffset;
+
+    private static float displayedDistance(DragonBaseEntity dragon, Player player) {
+        return AbyssMotion.isRider(dragon, player) ? AbyssMotion.cameraDistance(dragon.getRenderSize(), abyssCameraOffset)
+                : Math.min(cameraDistance, maxDistance(dragon));
+    }
     public static final CopyOnWriteArrayList<Tuple<Vec3, Vec3>> LIGHTNINGS = new CopyOnWriteArrayList<>();
 
 
@@ -53,8 +62,21 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onCameraSetup(CalculateDetachedCameraDistanceEvent event) {
         Player player = Minecraft.getInstance().player;
-        if (player != null && player.getVehicle() instanceof DragonBaseEntity dragon)
-            event.setDistance(Math.min(cameraDistance, maxDistance(dragon)));
+        if (player == null || !(player.getVehicle() instanceof DragonBaseEntity dragon)) return;
+        if (AbyssMotion.isRider(dragon, player)) {
+            var camera = event.getCamera();
+            if (camera.getEntity() != player) return;
+            float scale = dragon.getRenderSize()/3f;
+            // Move the pivot before the vanilla eight-ray zoom calculation, not the finished camera.
+            // Also check the small upward segment itself when under a roof.
+            float rise = event.isCameraFlipped() ? .07f*scale : Math.max(.85f,.26f*scale);
+            Vec3 from = camera.getPosition();
+            Vec3 to = from.add(new Vec3(camera.getUpVector()).scale(rise));
+            var hit = player.level().clip(new ClipContext(from,to,ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,player));
+            if (hit.getType() != HitResult.Type.MISS) rise = Math.max(0f, (float)from.distanceTo(hit.getLocation())-.18f);
+            camera.move(0, rise, 0);
+        }
+        event.setDistance(displayedDistance(dragon, player));
     }
 
     @SubscribeEvent
@@ -75,7 +97,7 @@ public final class ClientEvents {
             gui.drawCenteredString(mc.font, Component.translatable("message.iceandfire.dragon_camera.hint",
                     IafKeyMappings.DRAGON_CHANGE_VIEW.getTranslatedKeyMessage()), center, y - 11, 0xFFFFFF);
             gui.drawCenteredString(mc.font, Component.translatable("message.iceandfire.dragon_camera.distance",
-                    Math.round(Math.min(cameraDistance, maxDistance(dragon)) * 10F) / 10F), center, y, 0xFFFFFF);
+                    Math.round(displayedDistance(dragon, mc.player) * 10F) / 10F), center, y, 0xFFFFFF);
         }
     }
 
@@ -88,7 +110,11 @@ public final class ClientEvents {
         if (mc.options.getCameraType().isFirstPerson()) return;
         float max = maxDistance(dragon);
         float step = Math.max(0.5F, max / 32F);
-        cameraDistance = Mth.clamp(Math.min(cameraDistance, max) - (float) event.getScrollDeltaY() * step, MIN_DISTANCE, max);
+        if (AbyssMotion.isRider(dragon, mc.player)) {
+            float size = dragon.getRenderSize();
+            float normal = AbyssMotion.cameraDistance(size, 0);
+            abyssCameraOffset = AbyssMotion.cameraDistance(size, abyssCameraOffset - (float)event.getScrollDeltaY()*step) - normal;
+        } else cameraDistance = Mth.clamp(Math.min(cameraDistance, max) - (float) event.getScrollDeltaY() * step, MIN_DISTANCE, max);
     }
 
     @SubscribeEvent
@@ -137,6 +163,11 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void disablePlayerRenderWhenNeed(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
+        if (player.getVehicle() instanceof DragonBaseEntity mount && AbyssMotion.isRider(mount, player)) {
+            if (player instanceof LocalPlayer && Minecraft.getInstance().options.getCameraType().isFirstPerson())
+                event.setCanceled(true);
+            return;
+        }
         if (player.getVehicle() instanceof DragonBaseEntity && player instanceof LocalPlayer && (Minecraft.getInstance().options.getCameraType().isFirstPerson() || !DragonRiderFeatureRenderer.RENDERING_RIDERS.contains(player)))
             event.setCanceled(true);
         if (player instanceof RemotePlayer && player.getVehicle() instanceof DragonBaseEntity && !DragonRiderFeatureRenderer.RENDERING_RIDERS.contains(player))

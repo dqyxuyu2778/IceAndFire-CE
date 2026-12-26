@@ -18,6 +18,12 @@ import org.jetbrains.annotations.NotNull;
 
 //By jdkdigital
 abstract public class DragonForgeRecipeCategory extends AbstractRecipeCategory<DragonForgeRecipe> {
+    // The optional AE extension installs an indexer after its JEI ingredients are available.
+    private static java.util.function.BiConsumer<IRecipeLayoutBuilder,DragonForgeRecipe> indexer;
+    public static void setBreathIndex(java.util.function.BiConsumer<IRecipeLayoutBuilder,DragonForgeRecipe> value) {
+        indexer = value;
+    }
+
     private final IDrawable background;
     private final IDrawable overlay;
 
@@ -60,5 +66,6 @@ abstract public class DragonForgeRecipeCategory extends AbstractRecipeCategory<D
         builder
                 .addSlot(RecipeIngredientRole.OUTPUT, 145, 31)
                 .addItemStack(recipe.getResultItem());
+        if (indexer != null) indexer.accept(builder, recipe);
     }
 }

@@ -1,5 +1,6 @@
 package com.iafenvoy.iceandfire.recipe;
 
+import com.iafenvoy.iceandfire.item.block.DragonForgeCoreBlock;
 import com.iafenvoy.iceandfire.item.block.entity.DragonForgeBlockEntity;
 import com.iafenvoy.iceandfire.registry.IafBlocks;
 import com.iafenvoy.iceandfire.registry.IafRecipeSerializers;
@@ -14,6 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -73,6 +75,30 @@ public class DragonForgeRecipe implements Recipe<DragonForgeBlockEntity.DragonFo
         return this.blood.test(blood);
     }
 
+    /**
+     * Consult the live pool on quick-move. An ingredient used in both slots is
+     * disambiguated by its counterpart first. Foreign recipe inputs stay in inventory.
+     * Unknown primary materials still follow CE's ash/dragon-ice fallback.
+     */
+    public static int quickMoveSlot(Iterable<RecipeHolder<DragonForgeRecipe>> pool, String species,
+                                    ItemStack offered, ItemStack primary, ItemStack secondary) {
+        boolean known = false, first = false, second = false;
+        for (var holder : pool) {
+            var recipe = holder.value();
+            boolean main = recipe.isValidInput(offered);
+            boolean extra = recipe.isValidBlood(offered);
+            if (!main && !extra) continue;
+            known = true;
+            if (!species.equals(recipe.dragonType)) continue;
+            if (main && !secondary.isEmpty() && recipe.isValidBlood(secondary)) return 0;
+            if (extra && !primary.isEmpty() && recipe.isValidInput(primary)) return 1;
+            first |= main && secondary.isEmpty();
+            second |= extra && primary.isEmpty();
+        }
+        if (first || !known) return 0;
+        return second ? 1 : -1;
+    }
+
     public ItemStack getResultItem() {
         return this.result;
     }
@@ -89,7 +115,8 @@ public class DragonForgeRecipe implements Recipe<DragonForgeBlockEntity.DragonFo
 
     @Override
     public @NotNull ItemStack getToastSymbol() {
-        return new ItemStack(IafBlocks.DRAGONFORGE_FIRE_CORE.get());
+        return new ItemStack(DragonForgeCoreBlock.findCore(this.dragonType, true)
+                .orElseGet(IafBlocks.DRAGONFORGE_FIRE_CORE));
     }
 
     @Override

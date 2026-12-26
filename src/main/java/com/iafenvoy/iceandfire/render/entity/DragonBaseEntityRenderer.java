@@ -23,8 +23,14 @@ public class DragonBaseEntityRenderer<T extends DragonBaseEntity> extends MobRen
 
     @Override
     protected void setupRotations(T dragon, PoseStack pose, float age, float bodyYaw, float partialTick, float scale) {
-        if (dragon.turnSmoothing != null && !dragon.isModelDead() && !dragon.isPassenger() && dragon.sleepProgress == 0)
+        if (dragon.abyssMotion != null && dragon.getControllingPassenger() instanceof net.minecraft.world.entity.player.Player)
+            bodyYaw = net.minecraft.util.Mth.rotLerp(partialTick, dragon.yRotO, dragon.getYRot());
+        else if (dragon.turnSmoothing != null && !dragon.isModelDead() && !dragon.isPassenger() && dragon.sleepProgress == 0)
             bodyYaw = dragon.turnSmoothing.bodyYaw(partialTick, bodyYaw);
+        if (dragon.abyssMotion != null && getModel() instanceof com.iafenvoy.iceandfire.render.model.StagedFireDragonModel staged)
+            staged.setBodyAngle(bodyYaw);
+        if(getModel() instanceof com.iafenvoy.iceandfire.render.model.CrownedDragonModel<?> crowned)
+            crowned.setBodyAngle(bodyYaw);
         super.setupRotations(dragon, pose, age, bodyYaw, partialTick, scale);
     }
 

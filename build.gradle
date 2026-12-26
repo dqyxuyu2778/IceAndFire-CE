@@ -169,6 +169,11 @@ def pack = providers.environmentVariable('ICEAND_FIRE_MODS').orNull
 dependencies {
     if (libs && pack) {
         compileOnly fileTree(dir:libs, include:['ponder*.jar','uranus*.jar','jupiter*.jar'])
+        // GuiGameElement has an overload taking Flywheel's PartialModel. Resolve
+        // that referenced API from the same installed Create as Ponder.
+        fileTree(dir: pack, include: ['*create-1.21.1-*.jar']).each { bundled ->
+            compileOnly files(zipTree(bundled).matching { include 'META-INF/jarjar/flywheel-neoforge-*.jar' })
+        }
         runtimeOnly fileTree(dir:libs, include:['uranus*.jar','jupiter*.jar'])
         compileOnly fileTree(dir:pack, include:['*jei-1.21.1-neoforge-*.jar','*Jade-1.21.1-*.jar','*kubejs-neoforge-*.jar','*rhino-2101*.jar'])
     } else {
@@ -187,6 +192,9 @@ dependencies {
 }
 
 tasks.named('jar') {
+    includeEmptyDirs = false
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     from('LICENSES') { into 'META-INF/licenses' }
     from('NOTICE.md') { into 'META-INF' }
 }
@@ -258,3 +266,5 @@ tasks.register('checkDragonCatalog', JavaExec) {
     args layout.buildDirectory.get().asFile.absolutePath
 }
 check.dependsOn 'checkDragonCatalog', 'compileRegressionJava'
+
+apply from: 'gradle/dragon-compat.gradle'

@@ -1,5 +1,6 @@
 package com.iafenvoy.iceandfire.entity;
 
+import com.iafenvoy.iceandfire.api.DragonBreathStyle;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.util.dragon.IafDragonDestructionManager;
 import com.iafenvoy.iceandfire.particle.DragonFlameParticleType;
@@ -30,9 +31,23 @@ public class FireDragonChargeEntity extends DragonChargeEntity {
     }
 
     @Override
+    public boolean displayFireAnimation() {
+        // The tinted flame trail already surrounds the projectile. Keep the actual fire state.
+        return super.displayFireAnimation() && !DragonBreathStyle.forSpecies(this.getBreathStyleId()).hasColor();
+    }
+
+    @Override
+    protected net.minecraft.core.particles.ParticleOptions getTrailParticle() {
+        if ("abyss".equals(getBreathStyleId()) && "iceandfire:abyss_ember".equals(DragonBreathStyle.forSpecies(getBreathStyleId()).particle()))
+            return com.iafenvoy.iceandfire.registry.IafParticles.ABYSS_EMBER.get();
+        return super.getTrailParticle();
+    }
+
+    @Override
     public void tick() {
-        for (int i = 0; i < 4; ++i)
-            this.level().addParticle(new DragonFlameParticleType(3), this.getX() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), this.getY() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), this.getZ() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), 0.0D, 0.0D, 0.0D);
+        var trail = new DragonFlameParticleType(3, this.getBreathStyleId());
+        if (!hasSpectra()) for (int i = 0; i < 4; ++i)
+            this.level().addParticle(trail, this.getX() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), this.getY() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), this.getZ() + ((this.random.nextDouble() - 0.5D) * this.getBbWidth()), 0.0D, 0.0D, 0.0D);
         if (this.isInWater())
             this.remove(RemovalReason.DISCARDED);
         if (this.shouldBurn())

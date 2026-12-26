@@ -17,7 +17,7 @@ public final class IafParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLOOD = register("blood", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, DragonFlameParticleType> DRAGON_FLAME = register("dragon_flame", DragonFlameParticleType::new);
     public static final DeferredHolder<ParticleType<?>, DragonFrostParticleType> DRAGON_FROST = register("dragon_frost", DragonFrostParticleType::new);
-    //TODO::What is this?
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ABYSS_EMBER = register("abyss_ember", () -> new SimpleParticleType(false));
 
     private static <T extends ParticleType<?>> DeferredHolder<ParticleType<?>, T> register(String name, Supplier<T> obj) {
         return REGISTRY.register(name, obj);
